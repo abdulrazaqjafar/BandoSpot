@@ -4,8 +4,8 @@ export const MIKROTIK_FALLBACK_BRIDGE = "bridge-bandospot";
 export const MIKROTIK_TTL_COMMENT = "BandoSpot TTL=1 Anti-Sharing";
 
 const WALLED_GARDEN_HOSTS = [
-  "*.bandospot.net",
   "bandospot.net",
+  "www.bandospot.net",
   "*.snippe.sh",
   "snippe.sh",
 ] as const;
@@ -77,8 +77,9 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "    }",
     "  }",
     "",
-    "  # 2. WI-FI SSIDs (2.4GHz & 5GHz - RouterOS v6 & v7)",
+    "  # 2. WI-FI SSIDs (Open Wi-Fi - RouterOS v6 & v7)",
     "  :do {",
+    '    /interface wireless security-profiles set [find default=yes] mode=none authentication-types=""',
     "    :foreach w in=[/interface wireless find] do={",
     "      :local wname [/interface wireless get $w name]",
     '      :if ($wname = "wlan2") do={',
@@ -143,49 +144,41 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "    }",
     '    /ip dhcp-server add name="bandospot-dhcp" interface=$targetBridge address-pool=$hotspotPool lease-time=1h disabled=no',
     "    :if ([:len [/ip dhcp-server network find where gateway=$hotspotGateway]] = 0) do={",
-    "      /ip dhcp-server network add address=10.5.50.0/24 gateway=$hotspotGateway dns-server=8.8.8.8,1.1.1.1",
+    "      /ip dhcp-server network add address=10.5.50.0/24 gateway=$hotspotGateway dns-server=$hotspotGateway",
     "    }",
     "  }",
     "",
     "  # 5. DNS & NAT",
     "  /ip dns set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes",
+    '  /ip dns static remove [find where name="wifi.bandospot.net"]',
+    '  /ip dns static add name="wifi.bandospot.net" address=$hotspotGateway',
     "  :if ([:len [/ip firewall nat find where chain=srcnat action=masquerade]] = 0) do={",
-    '    /ip firewall nat add chain=srcnat out-interface="ether1" action=masquerade comment="BandoSpot Masquerade"',
+    '    /ip firewall nat add chain=srcnat action=masquerade comment="BandoSpot Masquerade"',
     "  }",
     "",
-    "  # 6. RADIUS CLIENT",
+    "  # 6. RADIUS CLIENT (Compatible across RouterOS v6 & v7)",
     ...removeByComment("/radius", `BandoSpot ${site.nasIdentifier}`),
-    "  :do {",
-    `    /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s nas-identifier=${nas} comment=${radiusComment}`,
-    "  } on-error={",
-    `    /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s comment=${radiusComment}`,
-    "  }",
+    `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s comment=${radiusComment}`,
     "",
     "  # 7. HOTSPOT PROFILE & SERVER",
     '  :if ([:len [/file find where name="flash/hotspot"]] > 0) do={',
     '    :set hsDir "flash/hotspot"',
     "  }",
-    `  :if ([:len [/ip hotspot profile find where name=${profile}]] = 0) do={`,
-    `    /ip hotspot profile add name=${profile} hotspot-address=$hotspotGateway dns-name="wifi.bandospot.net" use-radius=yes radius-accounting=yes radius-interim-update=1m login-by=${loginBy} html-directory=$hsDir`,
-    "  } else={",
-    `    /ip hotspot profile set [/ip hotspot profile find where name=${profile}] hotspot-address=$hotspotGateway dns-name="wifi.bandospot.net" use-radius=yes radius-accounting=yes radius-interim-update=1m login-by=${loginBy} html-directory=$hsDir`,
-    "  }",
-    `  :if ([:len [/ip hotspot find where name=${serverName}]] = 0) do={`,
-    `    /ip hotspot add name=${serverName} interface=$targetBridge address-pool=$hotspotPool profile=${profile} idle-timeout=none disabled=no`,
-    "  } else={",
-    `    /ip hotspot set [/ip hotspot find where name=${serverName}] interface=$targetBridge address-pool=$hotspotPool profile=${profile} disabled=no`,
-    "  }",
+    `  /ip hotspot remove [find where name=${serverName}]`,
+    `  /ip hotspot profile remove [find where name=${profile}]`,
+    `  /ip hotspot profile add name=${profile} hotspot-address=$hotspotGateway dns-name="wifi.bandospot.net" use-radius=yes radius-accounting=yes radius-interim-update=1m login-by=${loginBy} html-directory=$hsDir`,
+    `  /ip hotspot add name=${serverName} interface=$targetBridge address-pool=$hotspotPool profile=${profile} idle-timeout=none disabled=no`,
     "",
-    "  # 8. WALLED GARDEN (BANDOSPOT & SNIPPE)",
+    "  # 8. WALLED GARDEN (BANDOSPOT & SNIPPE - EXACT HOSTS + HTTPS)",
   ];
 
   for (const host of WALLED_GARDEN_HOSTS) {
     const comment = `BandoSpot walled-garden ${host}`;
     lines.push(
       ...removeByComment("/ip hotspot walled-garden", comment),
-      `  /ip hotspot walled-garden add dst-host=${rosQuote(host)} comment=${rosQuote(comment)}`,
+      `  /ip hotspot walled-garden add dst-host=${rosQuote(host)} action=allow comment=${rosQuote(comment)}`,
       ...removeByComment("/ip hotspot walled-garden ip", comment),
-      `  :do { /ip hotspot walled-garden ip add action=accept dst-host=${rosQuote(host)} comment=${rosQuote(comment)} } on-error={}`,
+      `  :do { /ip hotspot walled-garden ip add action=accept dst-host=${rosQuote(host)} dst-port=443 protocol=tcp comment=${rosQuote(comment)} } on-error={}`,
     );
   }
 
@@ -212,6 +205,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
 
   lines.push(
     "",
+    "  /ip dns cache flush",
     `  :put "=== BANDOSPOT SETUP COMPLETE FOR ${site.name} ==="`,
     "}",
   );
