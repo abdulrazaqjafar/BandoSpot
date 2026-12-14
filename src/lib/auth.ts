@@ -1,0 +1,81 @@
+import "server-only";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { Role } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { readSession, SESSION_COOKIE, signSession } from "@/lib/session";
+import { getAccessState, isOwner, type AccessState } from "@/lib/access";
+
+export type CurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  organizationId: string;
+  assignedSiteId: string | null;
+  organizationName: string;
+  access: AccessState;
+};
+
+export async function createSession(userId: string) {
+  const token = await signSession(userId);
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+}
+
+export async function clearSession() {
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+}
+
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const session = await readSession(token);
+  if (!session) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.sub },
+    include: { organization: true },
+  });
+  if (!user) return null;
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    organizationId: user.organizationId,
+    assignedSiteId: user.assignedSiteId,
+    organizationName: user.organization.name,
+    access: getAccessState(user.organization),
+  };
+});
+
+export async function requireUser() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?session=expired");
+  return user;
+}
+
+export async function requireOwner() {
+  const user = await requireUser();
+  if (!isOwner(user.role)) redirect("/dashboard/sites");
+  return user;
+}
+
+export function canAccessSite(
+  user: Pick<CurrentUser, "role" | "organizationId" | "assignedSiteId">,
+  site: { id: string; organizationId: string },
+) {
+  if (site.organizationId !== user.organizationId) return false;
+  if (user.role === Role.TENANT_OWNER) return true;
+  return user.role === Role.SITE_CASHIER && user.assignedSiteId === site.id;
+}
