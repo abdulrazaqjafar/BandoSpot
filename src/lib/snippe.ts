@@ -47,16 +47,29 @@ function readAmount(amount: MoneyAmount | undefined) {
   return null;
 }
 
+/**
+ * Normalizes Tanzanian mobile numbers across all 4 MNOs:
+ * - Mixx by Yas (Tigo Pesa): 071, 065, 067
+ * - Vodacom M-Pesa: 074, 075, 076
+ * - Airtel Money: 068, 069, 078
+ * - Halotel Halopesa: 061, 062
+ */
 export function normalizeTzPhone(input: string) {
-  const compact = input.replace(/[\s-]/g, "");
-  if (/^0[67]\d{8}$/.test(compact)) return `255${compact.slice(1)}`;
-  if (/^\+255[67]\d{8}$/.test(compact)) return compact.slice(1);
-  if (/^255[67]\d{8}$/.test(compact)) return compact;
+  const digits = input.replace(/\D/g, "");
+  if (/^0[67]\d{8}$/.test(digits)) return `255${digits.slice(1)}`;
+  if (/^255[67]\d{8}$/.test(digits)) return digits;
   return null;
 }
 
 export function snippeWebhookUrl() {
-  const base = (process.env.APP_URL || process.env.NEXTAUTH_URL || "https://bandospot.net").replace(/\/$/, "");
+  const base = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.APP_URL ||
+    process.env.NEXTAUTH_URL ||
+    "https://bandospot.net"
+  )
+    .trim()
+    .replace(/\/+$/, "");
   return `${base}/api/webhooks/snippe`;
 }
 
@@ -90,6 +103,10 @@ export async function createMobileMoneyPush(input: SnippePushInput) {
   if (!Number.isInteger(input.amountTzs) || input.amountTzs < 500) {
     throw new SnippeError("Snippe payments must be at least 500 TZS.", 400);
   }
+  const normalizedPhone = normalizeTzPhone(input.phone);
+  if (!normalizedPhone) {
+    throw new SnippeError("Invalid Tanzanian mobile number (use Mixx by Yas, M-Pesa, Airtel Money, or Halopesa).", 400);
+  }
   return snippeFetch("/v1/payments", {
     method: "POST",
     headers: {
@@ -99,7 +116,7 @@ export async function createMobileMoneyPush(input: SnippePushInput) {
     body: JSON.stringify({
       payment_type: "mobile",
       details: { amount: input.amountTzs, currency: "TZS" },
-      phone_number: input.phone,
+      phone_number: normalizedPhone,
       customer: input.customer,
       webhook_url: input.webhookUrl,
       metadata: { ...input.metadata, purpose: input.purpose },
@@ -145,11 +162,12 @@ export function verifySnippeWebhook(input: {
     throw new SnippeError("Webhook timestamp is outside the allowed window.", 400);
   }
 
+  const cleanSignature = input.signature.trim().replace(/^sha256=/i, "");
   const expected = createHmac("sha256", input.signingKey)
     .update(`${input.timestamp}.${input.rawBody}`)
     .digest("hex");
   const expectedBuf = Buffer.from(expected, "utf8");
-  const providedBuf = Buffer.from(input.signature, "utf8");
+  const providedBuf = Buffer.from(cleanSignature, "utf8");
   if (expectedBuf.length !== providedBuf.length || !timingSafeEqual(expectedBuf, providedBuf)) {
     throw new SnippeError("Invalid webhook signature.", 400);
   }
