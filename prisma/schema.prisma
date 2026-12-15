@@ -244,6 +244,12 @@ model DeviceSession {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   latencyMs      Int?
   dropCount      Int          @default(0)
+  downloadBps    Int          @default(0)
+  uploadBps      Int          @default(0)
+  lastBytesIn    BigInt       @default(0)
+  lastBytesOut   BigInt       @default(0)
+  signalDbm      Int?
+  distanceMeters Int?
   isOnline       Boolean      @default(false)
   lastSeenAt     DateTime     @default(now())
   createdAt      DateTime     @default(now())

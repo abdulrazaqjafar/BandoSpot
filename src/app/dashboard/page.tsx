@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Radio, Smartphone, Sparkles } from "lucide-react";
 import { AiHealthBanner } from "@/components/dashboard/ai-health-banner";
+import { LiveAnalyticsPanel } from "@/components/dashboard/live-analytics-panel";
 import { PageLoading } from "@/components/ui/page-loading";
 import { isOwner } from "@/lib/access";
 import { requireUser } from "@/lib/auth";
@@ -15,7 +16,7 @@ async function OverviewPanel() {
   const user = await requireUser();
   const t = messages(await getLocale());
   const owner = isOwner(user.role);
-  const [report, siteCount] = await Promise.all([
+  const [report, siteCount, rawSessions] = await Promise.all([
     loadHealthReport(user),
     prisma.site.count({
       where:
@@ -23,7 +24,35 @@ async function OverviewPanel() {
           ? { id: user.assignedSiteId ?? "unassigned", organizationId: user.organizationId }
           : { organizationId: user.organizationId },
     }),
+    prisma.deviceSession.findMany({
+      where:
+        user.role === Role.SITE_CASHIER
+          ? { organizationId: user.organizationId, siteId: user.assignedSiteId ?? "unassigned", isOnline: true }
+          : { organizationId: user.organizationId, isOnline: true },
+      orderBy: { lastSeenAt: "desc" },
+      take: 8,
+      include: {
+        site: { select: { name: true } },
+        voucher: { select: { code: true } },
+      },
+    }),
   ]);
+  const now = Date.now();
+  const liveItems = rawSessions.map((s) => ({
+    id: s.id,
+    macAddress: s.macAddress,
+    ipAddress: s.ipAddress,
+    deviceModel: s.deviceModel,
+    osName: s.osName,
+    siteName: s.site.name,
+    voucherCode: s.voucher?.code ?? null,
+    online: s.isOnline && now - s.lastSeenAt.getTime() < 5 * 60 * 1000,
+    downloadBps: s.downloadBps,
+    uploadBps: s.uploadBps,
+    signalDbm: s.signalDbm,
+    distanceMeters: s.distanceMeters,
+    lastSeenAt: s.lastSeenAt.toISOString(),
+  }));
   const activeUsers = report.gauges.reduce((sum, gauge) => sum + gauge.activeUsers, 0);
 
   return (
@@ -88,6 +117,23 @@ async function OverviewPanel() {
           </p>
         </Link>
       </div>
+
+      {owner && (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[#10231f]">
+              Live User Analytics (Kasi & Umbali)
+            </h2>
+            <Link
+              href="/dashboard/devices"
+              className="text-xs font-semibold text-[#0f6e56] hover:underline"
+            >
+              Ona wote ?
+            </Link>
+          </div>
+          <LiveAnalyticsPanel initialItems={liveItems} compact />
+        </section>
+      )}
     </div>
   );
 }
