@@ -50,7 +50,7 @@ export function PortalScreen({
   const copy = messages(locale).portal;
 
   useEffect(() => {
-    if (login) formRef.current?.submit();
+    if (login) { window.location.assign(login.redirectUrl); }
   }, [login]);
 
   async function buy(event: FormEvent) {
@@ -321,12 +321,7 @@ export function PortalScreen({
             {login.chapChallenge ? (
               <input type="hidden" name="chap-challenge" value={login.chapChallenge} />
             ) : null}
-            <button
-              type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-[#0f6e56] px-5 text-sm font-semibold text-[#0f6e56]"
-            >
-              {copy.connectWifi}
-            </button>
+            <a href={login.redirectUrl} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[#0f6e56] px-5 text-sm font-semibold text-white shadow-sm">{copy.connectWifi}</a>
           </form>
         ) : null}
       </main>
