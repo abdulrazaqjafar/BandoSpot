@@ -1,7 +1,9 @@
-import { PaymentPurpose, PaymentStatus } from "@prisma/client";
+﻿import { PaymentPurpose, PaymentStatus } from "@prisma/client";
 import { requireOwner } from "@/lib/auth";
+import { decryptSecret } from "@/lib/crypto";
 import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
+import { snippeWebhookUrl } from "@/lib/snippe";
 import { WalletClient } from "@/components/wallet/wallet-client";
 
 export default async function WalletPage() {
@@ -13,6 +15,10 @@ export default async function WalletPage() {
     prisma.organization.findUniqueOrThrow({
       where: { id: user.organizationId },
       select: {
+        id: true,
+        paymentMode: true,
+        customSnippeApiKey: true,
+        customSnippeWebhookSecret: true,
         walletBalanceTzs: true,
         payoutMethod: true,
         payoutPhone: true,
@@ -31,6 +37,7 @@ export default async function WalletPage() {
       },
       select: {
         siteId: true,
+        paymentMode: true,
         amountTzs: true,
         netAmountTzs: true,
         platformFeeTzs: true,
@@ -45,18 +52,26 @@ export default async function WalletPage() {
 
   const grossOnlineTzs = completedOnlinePayments.reduce((sum, p) => sum + p.amountTzs, 0);
   const netOnlineTzs = completedOnlinePayments.reduce(
-    (sum, p) => sum + (p.netAmountTzs ?? Math.round(p.amountTzs * 0.97)),
+    (sum, p) =>
+      sum +
+      (p.netAmountTzs ??
+        (p.paymentMode === "CUSTOM_SNIPPE" ? p.amountTzs : Math.round(p.amountTzs * 0.97))),
     0,
   );
   const totalWithdrawnOrPendingTzs = payoutRequests
     .filter((r) => r.status !== "REJECTED")
     .reduce((sum, r) => sum + r.amountTzs, 0);
 
-  // Mchanganuo wa mapato ya kila site pekee (ili sites zisiingiliane)
   const siteBreakdown = sites.map((site) => {
     const sitePayments = completedOnlinePayments.filter((p) => p.siteId === site.id);
     const gross = sitePayments.reduce((s, p) => s + p.amountTzs, 0);
-    const net = sitePayments.reduce((s, p) => s + (p.netAmountTzs ?? Math.round(p.amountTzs * 0.97)), 0);
+    const net = sitePayments.reduce(
+      (s, p) =>
+        s +
+        (p.netAmountTzs ??
+          (p.paymentMode === "CUSTOM_SNIPPE" ? p.amountTzs : Math.round(p.amountTzs * 0.97))),
+      0,
+    );
     return {
       ...site,
       transactionsCount: sitePayments.length,
@@ -73,8 +88,8 @@ export default async function WalletPage() {
         </h1>
         <p className="mt-1 text-sm text-[#10231f]/70">
           {isSw
-            ? "Fuatilia mapato ya mauzo ya vocha za mtandaoni (Snippe) kwa kila site na utoe pesa zako."
-            : "Track online Snippe voucher earnings per site and withdraw your net balance."}
+            ? "Fuatilia mapato ya mauzo ya vocha za mtandaoni (Snippe), chagua akaunti ya kupokea malipo, na utoe pesa zako."
+            : "Track online Snippe voucher earnings, choose how you receive payments, and withdraw your balance."}
         </p>
       </div>
 
@@ -82,7 +97,7 @@ export default async function WalletPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-[#10231f] p-6 text-[#f4f1ea]">
           <p className="text-xs font-medium uppercase tracking-wider text-white/70">
-            {isSw ? "Salio Linalopatikana (Available)" : "Available Wallet Balance"}
+            {isSw ? "Salio la BandoSpot Wallet" : "BandoSpot Wallet Balance"}
           </p>
           <p className="mt-2 text-3xl font-bold text-[#e8a317]">
             TZS {organization.walletBalanceTzs.toLocaleString()}
@@ -103,8 +118,8 @@ export default async function WalletPage() {
           <p className="mt-2 text-2xl font-bold text-[#10231f]">TZS {netOnlineTzs.toLocaleString()}</p>
           <p className="mt-2 text-xs text-[#10231f]/60">
             {isSw
-              ? `Jumla ghafi: TZS ${grossOnlineTzs.toLocaleString()} (kabla ya 3%)`
-              : `Gross collected: TZS ${grossOnlineTzs.toLocaleString()} (before 3% fee)`}
+              ? `Jumla ghafi: TZS ${grossOnlineTzs.toLocaleString()} (ikiwa ni pamoja na Snippe yako)`
+              : `Gross collected: TZS ${grossOnlineTzs.toLocaleString()} (including direct Snippe)`}
           </p>
         </div>
 
@@ -123,8 +138,12 @@ export default async function WalletPage() {
         </div>
       </div>
 
-      {/* Fomu za Mipangilio na Kutoa Pesa */}
+      {/* Fomu za Mipangilio ya Snippe/Wallet na Kutoa Pesa */}
       <WalletClient
+        paymentMode={organization.paymentMode}
+        hasCustomSnippeKey={Boolean(decryptSecret(organization.customSnippeApiKey))}
+        hasCustomWebhookSecret={Boolean(decryptSecret(organization.customSnippeWebhookSecret))}
+        customWebhookUrl={snippeWebhookUrl(organization.id)}
         walletBalanceTzs={organization.walletBalanceTzs}
         payoutMethod={organization.payoutMethod}
         payoutPhone={organization.payoutPhone}

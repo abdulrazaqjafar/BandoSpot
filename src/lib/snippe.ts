@@ -21,6 +21,7 @@ export type SnippePushInput = {
   metadata: Record<string, string>;
   customer: { firstname: string; lastname: string; email: string };
   webhookUrl: string;
+  apiKeyOverride?: string | null;
 };
 
 export type SnippePaymentResult = {
@@ -47,13 +48,6 @@ function readAmount(amount: MoneyAmount | undefined) {
   return null;
 }
 
-/**
- * Normalizes Tanzanian mobile numbers across all 4 MNOs:
- * - Mixx by Yas (Tigo Pesa): 071, 065, 067
- * - Vodacom M-Pesa: 074, 075, 076
- * - Airtel Money: 068, 069, 078
- * - Halotel Halopesa: 061, 062
- */
 export function normalizeTzPhone(input: string) {
   const digits = input.replace(/\D/g, "");
   if (/^0[67]\d{8}$/.test(digits)) return `255${digits.slice(1)}`;
@@ -61,36 +55,47 @@ export function normalizeTzPhone(input: string) {
   return null;
 }
 
-export function snippeWebhookUrl() {
+export function snippeWebhookUrl(organizationId?: string) {
   const base = (
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.APP_URL ||
     process.env.NEXTAUTH_URL ||
-    "https://bandospot.net"
+    "https://www.bandospot.net"
   )
     .trim()
-    .replace(/\/+$/, "");
-  return `${base}/api/webhooks/snippe`;
+    .replace(/\/+$/, "")
+    .replace("://bandospot.net", "://www.bandospot.net");
+  return organizationId
+    ? `${base}/api/webhooks/snippe?orgId=${encodeURIComponent(organizationId)}`
+    : `${base}/api/webhooks/snippe`;
 }
 
-function apiKey() {
+function resolveApiKey(override?: string | null) {
+  const custom = override?.trim();
+  if (custom) return custom;
   const key = process.env.SNIPPE_API_KEY?.trim();
   if (!key) throw new SnippeError("SNIPPE_API_KEY is not set.", 500);
   return key;
 }
 
-async function snippeFetch(path: string, init?: RequestInit) {
+async function snippeFetch(path: string, init?: RequestInit, apiKeyOverride?: string | null) {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
-      Authorization: `Bearer ${apiKey()}`,
+      Authorization: `Bearer ${resolveApiKey(apiKeyOverride)}`,
       Accept: "application/json",
       ...(init?.headers ?? {}),
     },
   });
   const body = (await response.json().catch(() => null)) as SnippeEnvelope | null;
   if (!response.ok || !body?.data?.reference) {
-    throw new SnippeError(body?.message || (response.status >= 502 ? "Mtandao wa malipo (Snippe) umechelewa kujibu. Jaribu tena baada ya muda mfupi." : "Snippe could not complete that request."), response.status || 502);
+    throw new SnippeError(
+      body?.message ||
+        (response.status >= 502
+          ? "Mtandao wa malipo (Snippe) umechelewa kujibu. Jaribu tena baada ya muda mfupi."
+          : "Snippe haikuweza kukamilisha ombi hili. Hakikisha Snippe API Key ni sahihi."),
+      response.status || 502,
+    );
   }
   return {
     reference: body.data.reference,
@@ -105,27 +110,34 @@ export async function createMobileMoneyPush(input: SnippePushInput) {
   }
   const normalizedPhone = normalizeTzPhone(input.phone);
   if (!normalizedPhone) {
-    throw new SnippeError("Invalid Tanzanian mobile number (use Mixx by Yas, M-Pesa, Airtel Money, or Halopesa).", 400);
+    throw new SnippeError(
+      "Invalid Tanzanian mobile number (use Mixx by Yas, M-Pesa, Airtel Money, or Halopesa).",
+      400,
+    );
   }
-  return snippeFetch("/v1/payments", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": input.idempotencyKey.slice(0, 30),
+  return snippeFetch(
+    "/v1/payments",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": input.idempotencyKey.slice(0, 30),
+      },
+      body: JSON.stringify({
+        payment_type: "mobile",
+        details: { amount: input.amountTzs, currency: "TZS" },
+        phone_number: normalizedPhone,
+        customer: input.customer,
+        webhook_url: input.webhookUrl,
+        metadata: { ...input.metadata, purpose: input.purpose },
+      }),
     },
-    body: JSON.stringify({
-      payment_type: "mobile",
-      details: { amount: input.amountTzs, currency: "TZS" },
-      phone_number: normalizedPhone,
-      customer: input.customer,
-      webhook_url: input.webhookUrl,
-      metadata: { ...input.metadata, purpose: input.purpose },
-    }),
-  });
+    input.apiKeyOverride,
+  );
 }
 
-export async function getMobileMoneyPayment(reference: string) {
-  return snippeFetch(`/v1/payments/${encodeURIComponent(reference)}`);
+export async function getMobileMoneyPayment(reference: string, apiKeyOverride?: string | null) {
+  return snippeFetch(`/v1/payments/${encodeURIComponent(reference)}`, undefined, apiKeyOverride);
 }
 
 export type SnippeWebhookEvent = {

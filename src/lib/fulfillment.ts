@@ -2,6 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import {
+  PaymentMode,
   PaymentPurpose,
   PaymentStatus,
   Prisma,
@@ -11,6 +12,7 @@ import {
   VoucherStatus,
 } from "@prisma/client";
 import { getAccessState } from "@/lib/access";
+import { decryptSecret } from "@/lib/crypto";
 import { buildHotspotLogin, safeLinkLogin, type HotspotLogin } from "@/lib/hotspot-login";
 import { createVoucherCode } from "@/lib/identifiers";
 import { prisma } from "@/lib/prisma";
@@ -25,7 +27,7 @@ import {
 } from "@/lib/snippe";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const PLATFORM_FEE_RATE = 0.03; // 3% kamisheni ya BandoSpot kwa mauzo ya mtandaoni (Snippe)
+const PLATFORM_FEE_RATE = 0.03;
 const VOUCHER_CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 
 export type PortalContext = {
@@ -191,12 +193,33 @@ export async function startVoucherPurchase(input: {
 
   const internetPackage = await prisma.package.findFirst({
     where: { id: input.packageId, siteId: input.siteId },
-    include: { site: { select: { id: true, name: true, organizationId: true } } },
+    include: {
+      site: {
+        select: {
+          id: true,
+          name: true,
+          organizationId: true,
+          organization: {
+            select: {
+              paymentMode: true,
+              customSnippeApiKey: true,
+            },
+          },
+        },
+      },
+    },
   });
   if (!internetPackage) return { error: "Kifurushi hiki hakipo kwenye site hii." as const };
   if (!(await siteIsOpen(internetPackage.siteId))) return { error: offlineError };
   if (internetPackage.priceTzs < 500) {
     return { error: "Malipo ya simu yanaanza TZS 500." as const };
+  }
+
+  const org = internetPackage.site.organization;
+  const isCustomSnippe = org.paymentMode === PaymentMode.CUSTOM_SNIPPE;
+  const customApiKey = isCustomSnippe ? decryptSecret(org.customSnippeApiKey) : null;
+  if (isCustomSnippe && !customApiKey) {
+    return { error: "Mmiliki wa Wi-Fi hii bado hajakamilisha mipangilio ya malipo ya Snippe." as const };
   }
 
   const code = await freshVoucherCode();
@@ -219,6 +242,7 @@ export async function startVoucherPurchase(input: {
     const payment = await prisma.payment.create({
       data: {
         purpose: PaymentPurpose.VOUCHER_PURCHASE,
+        paymentMode: isCustomSnippe ? PaymentMode.CUSTOM_SNIPPE : PaymentMode.PLATFORM,
         amountTzs: internetPackage.priceTzs,
         phone,
         clientToken,
@@ -242,7 +266,8 @@ export async function startVoucherPurchase(input: {
       amountTzs: internetPackage.priceTzs,
       phone,
       idempotencyKey,
-      webhookUrl: snippeWebhookUrl(),
+      webhookUrl: snippeWebhookUrl(isCustomSnippe ? internetPackage.site.organizationId : undefined),
+      apiKeyOverride: customApiKey,
       customer: {
         firstname: "Mteja",
         lastname: internetPackage.site.name.slice(0, 40) || "BandoSpot",
@@ -314,6 +339,7 @@ export async function startSaasSubscription(input: {
   const payment = await prisma.payment.create({
     data: {
       purpose: PaymentPurpose.SAAS_SUBSCRIPTION,
+      paymentMode: PaymentMode.PLATFORM,
       subscriptionPlan: input.plan,
       amountTzs: input.amountTzs,
       phone,
@@ -386,7 +412,8 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
     let platformFeeTzs: number | null = null;
 
     if (payment.purpose === PaymentPurpose.VOUCHER_PURCHASE && payment.voucher?.package && payment.siteId && payment.macAddress) {
-      platformFeeTzs = Math.round(payment.amountTzs * PLATFORM_FEE_RATE);
+      const isDirectOwner = payment.paymentMode === PaymentMode.CUSTOM_SNIPPE;
+      platformFeeTzs = isDirectOwner ? 0 : Math.round(payment.amountTzs * PLATFORM_FEE_RATE);
       netAmountTzs = Math.max(0, payment.amountTzs - platformFeeTzs);
 
       const expiresAt = new Date(now.getTime() + payment.voucher.package.durationMins * 60_000);
@@ -412,12 +439,15 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
         voucherId: payment.voucher.id,
       });
 
-      await tx.organization.update({
-        where: { id: payment.organizationId },
-        data: {
-          walletBalanceTzs: { increment: netAmountTzs },
-        },
-      });
+      // Ongeza Platform Wallet tu kama malipo yamepitia mfuko wa BandoSpot (PLATFORM)
+      if (!isDirectOwner) {
+        await tx.organization.update({
+          where: { id: payment.organizationId },
+          data: {
+            walletBalanceTzs: { increment: netAmountTzs },
+          },
+        });
+      }
     }
 
     if (payment.purpose === PaymentPurpose.SAAS_SUBSCRIPTION) {
@@ -537,13 +567,20 @@ export async function pollVoucherPayment(paymentId: string, clientToken: string)
 > {
   const payment = await prisma.payment.findFirst({
     where: { id: paymentId, clientToken, purpose: PaymentPurpose.VOUCHER_PURCHASE },
-    include: { voucher: true },
+    include: {
+      voucher: true,
+      organization: { select: { customSnippeApiKey: true } },
+    },
   });
   if (!payment) return { error: "Malipo hayapatikani." };
 
   if (payment.status === PaymentStatus.PENDING && payment.snippeReference) {
     try {
-      const remote = await getMobileMoneyPayment(payment.snippeReference);
+      const apiKeyOverride =
+        payment.paymentMode === PaymentMode.CUSTOM_SNIPPE
+          ? decryptSecret(payment.organization.customSnippeApiKey)
+          : null;
+      const remote = await getMobileMoneyPayment(payment.snippeReference, apiKeyOverride);
       const status = remote.status.toLowerCase();
       if (status === "completed" || status === "paid") {
         await fulfillSnippeReference(payment.snippeReference, remote.amountTzs, null);

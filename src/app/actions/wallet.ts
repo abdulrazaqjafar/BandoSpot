@@ -1,7 +1,9 @@
-"use server";
+﻿"use server";
 
+import { PaymentMode } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/lib/auth";
+import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
 import { normalizeTzPhone } from "@/lib/snippe";
 
@@ -13,6 +15,62 @@ export type WalletActionState = {
   error?: string;
   message?: string;
 };
+
+export async function savePaymentGatewayMode(
+  _prevState: WalletActionState,
+  formData: FormData,
+): Promise<WalletActionState> {
+  const user = await requireOwner();
+  const modeRaw = String(formData.get("paymentMode") ?? "").trim().toUpperCase();
+  const apiKeyInput = String(formData.get("customSnippeApiKey") ?? "").trim();
+  const webhookSecretInput = String(formData.get("customSnippeWebhookSecret") ?? "").trim();
+
+  if (modeRaw !== "PLATFORM" && modeRaw !== "CUSTOM_SNIPPE") {
+    return { error: "Chagua mfumo sahihi wa kupokea malipo." };
+  }
+
+  if (modeRaw === "PLATFORM") {
+    await prisma.organization.update({
+      where: { id: user.organizationId },
+      data: { paymentMode: PaymentMode.PLATFORM },
+    });
+    revalidatePath("/dashboard/wallet");
+    return {
+      ok: true,
+      message: "Umechagua BandoSpot Wallet. Mapato yataingia kwenye pochi yako na unaweza kuomba Withdraw muda wowote.",
+    };
+  }
+
+  const existing = await prisma.organization.findUnique({
+    where: { id: user.organizationId },
+    select: { customSnippeApiKey: true, customSnippeWebhookSecret: true },
+  });
+
+  const hasExistingKey = Boolean(decryptSecret(existing?.customSnippeApiKey));
+  const hasExistingSecret = Boolean(decryptSecret(existing?.customSnippeWebhookSecret));
+
+  if (!apiKeyInput && !hasExistingKey) {
+    return { error: "Weka Snippe API Key yako ili kutumia akaunti yako ya Snippe." };
+  }
+  if (!webhookSecretInput && !hasExistingSecret) {
+    return { error: "Weka Snippe Webhook Secret yako ili malipo yathibitishwe otomatiki." };
+  }
+
+  await prisma.organization.update({
+    where: { id: user.organizationId },
+    data: {
+      paymentMode: PaymentMode.CUSTOM_SNIPPE,
+      ...(apiKeyInput ? { customSnippeApiKey: encryptSecret(apiKeyInput) } : {}),
+      ...(webhookSecretInput ? { customSnippeWebhookSecret: encryptSecret(webhookSecretInput) } : {}),
+    },
+  });
+
+  revalidatePath("/dashboard/wallet");
+  return {
+    ok: true,
+    message: "Akaunti yako ya Snippe imewashwa! Malipo ya wateja sasa yataingia moja kwa moja kwenye akaunti yako ya Snippe.",
+  };
+}
 
 export async function savePayoutSettings(
   _prevState: WalletActionState,
