@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
@@ -77,6 +77,8 @@ export function PortalScreen({
       setMessage(copy.payStarted);
       const paid = await waitForPayment(body.paymentId, body.clientToken, copy);
       if (paid.login) {
+        setMessageTone("info");
+        setMessage(copy.payDoneNoLink(paid.code ?? paid.login.username));
         setLogin(paid.login);
       } else if (paid.code) {
         setMessageTone("info");
@@ -121,7 +123,7 @@ export function PortalScreen({
     }
   }
 
-  const deviceLabel = [deviceModel, osName].filter(Boolean).join(" • ");
+  const deviceLabel = [deviceModel, osName].filter(Boolean).join(" â€¢ ");
 
   return (
     <div className="min-h-dvh w-full bg-[#f4f1ea] px-3 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-center sm:px-6 sm:py-10">

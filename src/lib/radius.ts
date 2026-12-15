@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { VoucherStatus } from "@prisma/client";
 import { getAccessState } from "@/lib/access";
@@ -62,7 +62,36 @@ export async function authorizeRadius(request: Request, body: unknown) {
     return { status: 403, body: rejectReply("Subscription inactive") };
   }
 
-  const code = (radiusAttribute(body, "User-Name") ?? "").trim().toUpperCase();
+  const rawUser = (radiusAttribute(body, "User-Name") ?? "").trim().toUpperCase();
+  const isMacUser = /^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/.test(rawUser);
+
+  if (isMacUser) {
+    const normalizedMac = rawUser.replaceAll("-", ":");
+    const now = new Date();
+    const session = await prisma.deviceSession.findUnique({
+      where: { siteId_macAddress: { siteId: auth.site.id, macAddress: normalizedMac } },
+      include: { voucher: { include: { package: true } } },
+    });
+    const v = session?.voucher;
+    if (!v || v.siteId !== auth.site.id || v.status !== VoucherStatus.ACTIVE || !v.expiresAt || v.expiresAt.getTime() <= now.getTime()) {
+      if (v && v.status === VoucherStatus.ACTIVE && v.expiresAt && v.expiresAt.getTime() <= now.getTime()) {
+        await expireVoucher(v.id);
+      }
+      return { status: 403, body: rejectReply("No active session for device") };
+    }
+    const timeoutSeconds = Math.floor((v.expiresAt.getTime() - now.getTime()) / 1000);
+    const limit = rateLimit(v.package.uploadSpeed, v.package.downloadSpeed);
+    if (timeoutSeconds <= 0 || !limit) {
+      return { status: 403, body: rejectReply("Session expired") };
+    }
+    await prisma.deviceSession.update({
+      where: { id: session.id },
+      data: { isOnline: true, lastSeenAt: now, ...(ipOf(body) ? { ipAddress: ipOf(body)! } : {}) },
+    });
+    return { status: 200, body: acceptReply(timeoutSeconds, limit) };
+  }
+
+  const code = rawUser;
   if (!VOUCHER_CODE.test(code)) {
     return { status: 403, body: rejectReply("Voucher not found") };
   }

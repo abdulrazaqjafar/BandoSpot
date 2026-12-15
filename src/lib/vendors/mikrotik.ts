@@ -51,7 +51,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
   const profile = rosQuote(MIKROTIK_HOTSPOT_PROFILE);
   const serverName = rosQuote(MIKROTIK_HOTSPOT_SERVER);
   const fallbackBridge = rosQuote(MIKROTIK_FALLBACK_BRIDGE);
-  const loginBy = rosQuote("http-chap,http-pap");
+  const loginBy = rosQuote("mac,http-chap,http-pap");
 
   const defaultBase = site.name.trim().replace(/\s+/g, "-") || "BandoSpot-WiFi";
   const ssid24 = (site.wifiSsid24?.trim() || `${defaultBase}-2.4G`).slice(0, 32);
@@ -166,7 +166,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "  }",
     `  /ip hotspot remove [find where name=${serverName}]`,
     `  /ip hotspot profile remove [find where name=${profile}]`,
-    `  /ip hotspot profile add name=${profile} hotspot-address=$hotspotGateway dns-name="wifi.bandospot.net" use-radius=yes radius-accounting=yes radius-interim-update=1m login-by=${loginBy} html-directory=$hsDir`,
+    `  /ip hotspot profile add name=${profile} hotspot-address=$hotspotGateway dns-name="wifi.bandospot.net" use-radius=yes radius-accounting=yes radius-interim-update=1m login-by=${loginBy} mac-auth-mode=mac-as-username html-directory=$hsDir`,
     `  /ip hotspot add name=${serverName} interface=$targetBridge address-pool=$hotspotPool profile=${profile} idle-timeout=none disabled=no`,
     "",
     "  # 8. WALLED GARDEN (BANDOSPOT & SNIPPE - EXACT HOSTS + HTTPS)",
