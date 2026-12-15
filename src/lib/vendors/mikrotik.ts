@@ -168,7 +168,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "",
     "  # 6. RADIUS CLIENT (Compatible across RouterOS v6 & v7)",
     ...removeByComment("/radius", `BandoSpot ${site.nasIdentifier}`),
-    `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s comment=${radiusComment}`,
+    `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s require-message-auth=no comment=${radiusComment}`,
     "",
     "  # 7. HOTSPOT PROFILE & SERVER",
     '  :if ([:len [/file find where name="flash/hotspot"]] > 0) do={',
