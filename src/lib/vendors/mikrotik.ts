@@ -159,11 +159,11 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     '  /ip dns static remove [find where name="wifi.bandospot.net"]',
     '  /ip dns static add name="wifi.bandospot.net" address=$hotspotGateway',
     "  :if ([:len [/ip firewall nat find where chain=srcnat action=masquerade]] = 0) do={",
-    '    /ip firewall nat add chain=srcnat action=masquerade comment="BandoSpot Masquerade"
-  }
-  :if ([:len [/ip firewall nat find where comment="BandoSpot DNS Redirect"]] = 0) do={
-    /ip firewall nat add chain=dstnat protocol=udp dst-port=53 action=redirect to-ports=53 comment="BandoSpot DNS Redirect"
-    /ip firewall nat add chain=dstnat protocol=tcp dst-port=53 action=redirect to-ports=53 comment="BandoSpot DNS Redirect"',
+    '    /ip firewall nat add chain=srcnat action=masquerade comment="BandoSpot Masquerade"',
+    "  }",
+    '  :if ([:len [/ip firewall nat find where comment="BandoSpot DNS Redirect"]] = 0) do={',
+    '    /ip firewall nat add chain=dstnat protocol=udp dst-port=53 action=redirect to-ports=53 comment="BandoSpot DNS Redirect"',
+    '    /ip firewall nat add chain=dstnat protocol=tcp dst-port=53 action=redirect to-ports=53 comment="BandoSpot DNS Redirect"',
     "  }",
     "",
     "  # 6. RADIUS CLIENT (Compatible across RouterOS v6 & v7)",
