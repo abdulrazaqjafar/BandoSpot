@@ -50,7 +50,20 @@ export function PortalScreen({
   const copy = messages(locale).portal;
 
   useEffect(() => {
-    if (login) { window.location.assign(login.redirectUrl); }
+    if (!login?.redirectUrl) return;
+    const connectNow = () => {
+      window.location.replace(login.redirectUrl);
+    };
+    connectNow();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") connectNow();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", connectNow);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", connectNow);
+    };
   }, [login]);
 
   async function buy(event: FormEvent) {
