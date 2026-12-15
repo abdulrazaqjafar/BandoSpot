@@ -1,4 +1,4 @@
-generator client {
+﻿generator client {
   provider = "prisma-client-js"
 }
 
@@ -181,6 +181,7 @@ model Voucher {
   @@index([cashierId])
   @@index([organizationId])
   @@index([status])
+  @@index([createdAt])
 }
 
 model Payment {
@@ -217,6 +218,7 @@ model Payment {
   @@index([organizationId])
   @@index([siteId])
   @@index([status])
+  @@index([createdAt])
 }
 
 model DeviceSession {
@@ -282,4 +284,5 @@ model PayoutRequest {
 
   @@index([organizationId])
   @@index([status])
+  @@index([createdAt])
 }

@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { AiAlertKind, Role } from "@prisma/client";
 import type { CurrentUser } from "@/lib/auth";
@@ -35,6 +35,8 @@ export async function loadHealthReport(user: Pick<CurrentUser, "role" | "organiz
     orderBy: { name: "asc" },
     include: {
       deviceSessions: {
+        where: { lastSeenAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+        take: 250,
         select: {
           macAddress: true,
           ipAddress: true,
