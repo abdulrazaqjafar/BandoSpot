@@ -1,4 +1,4 @@
-﻿export const MIKROTIK_HOTSPOT_PROFILE = "bandospot";
+export const MIKROTIK_HOTSPOT_PROFILE = "bandospot";
 export const MIKROTIK_HOTSPOT_SERVER = "bandospot-hs";
 export const MIKROTIK_FALLBACK_BRIDGE = "bridge-bandospot";
 export const MIKROTIK_TTL_COMMENT = "BandoSpot TTL=1 Anti-Sharing";
