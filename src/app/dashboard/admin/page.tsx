@@ -1,6 +1,7 @@
 ﻿import { redirect } from "next/navigation";
 import { PaymentPurpose, PaymentStatus, PayoutStatus } from "@prisma/client";
 import { isPlatformAdmin, updateOrganizationSubscription, updatePayoutStatus } from "@/app/actions/admin";
+import { AdminTenantsFilter, type AdminOrgItem } from "@/components/dashboard/admin-tenants-filter";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -10,7 +11,7 @@ export default async function PlatformAdminPage() {
     redirect("/dashboard");
   }
 
-  const [completedPayments, organizations, payouts] = await Promise.all([
+  const [completedPayments, organizations, payouts, recentPayments] = await Promise.all([
     prisma.payment.findMany({
       where: { status: PaymentStatus.COMPLETED },
       orderBy: { createdAt: "desc" },
@@ -34,6 +35,14 @@ export default async function PlatformAdminPage() {
       take: 30,
       include: { organization: { select: { name: true } } },
     }),
+    prisma.payment.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 40,
+      include: {
+        organization: { select: { name: true } },
+        site: { select: { name: true } },
+      },
+    }),
   ]);
 
   const planPayments = completedPayments.filter((p) => p.purpose === PaymentPurpose.SAAS_SUBSCRIPTION);
@@ -49,6 +58,19 @@ export default async function PlatformAdminPage() {
     (s, p) => s + (p.netAmountTzs ?? Math.round(p.amountTzs * 0.97)),
     0,
   );
+
+  const orgItems: AdminOrgItem[] = organizations.map((org) => ({
+    id: org.id,
+    name: org.name,
+    subscriptionPlan: org.subscriptionPlan ? String(org.subscriptionPlan) : null,
+    subscriptionStatus: String(org.subscriptionStatus),
+    walletBalanceTzs: org.walletBalanceTzs,
+    payoutMethod: org.payoutMethod,
+    payoutPhone: org.payoutPhone,
+    sitesCount: org._count.sites,
+    vouchersCount: org._count.vouchers,
+    sessionsCount: org._count.deviceSessions,
+  }));
 
   return (
     <div className="space-y-8">
@@ -212,73 +234,62 @@ export default async function PlatformAdminPage() {
         </div>
       </div>
 
-      {/* Usimamizi wa Mashirika / Wamiliki (Super Admin) */}
+      
+      <AdminTenantsFilter
+        organizations={orgItems}
+        onUpdateSubscription={updateOrganizationSubscription}
+      />
+
+      {/* Historia ya Malipo (Payment History) */}
       <section className="rounded-2xl border border-[#10231f]/12 bg-white p-5">
         <div className="mb-4">
           <h2 className="text-lg font-bold text-[#10231f]">
-            Mashirika & Usajili wa Wamiliki ({organizations.length})
+            Historia ya Malipo ({recentPayments.length})
           </h2>
           <p className="text-xs text-[#10231f]/70">
-            Washa, simamisha, au badilisha kifurushi cha mmiliki yeyote moja kwa moja.
+            Miamala ya hivi karibuni ya vifurushi vya SaaS na malipo ya vocha za wateja.
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#f7f4ee] text-xs uppercase text-[#3e524c]">
               <tr>
-                <th className="px-3 py-2.5">Shirika</th>
-                <th className="px-3 py-2.5">Sites / Vouchers</th>
-                <th className="px-3 py-2.5">Wallet</th>
-                <th className="px-3 py-2.5">Hali & Plan</th>
+                <th className="px-3 py-2.5">Shirika / Site</th>
+                <th className="px-3 py-2.5">Lengo</th>
+                <th className="px-3 py-2.5">Kiasi</th>
+                <th className="px-3 py-2.5">Hali</th>
+                <th className="px-3 py-2.5">Tarehe</th>
               </tr>
             </thead>
             <tbody>
-              {organizations.map((org) => (
-                <tr key={org.id} className="border-t border-[#10231f]/10">
-                  <td className="px-3 py-3">
-                    <p className="font-semibold text-[#10231f]">{org.name}</p>
-                    <p className="font-mono text-xs text-[#3e524c]">{org.id}</p>
-                  </td>
-                  <td className="px-3 py-3 font-mono text-xs text-[#10231f]">
-                    {org._count.sites} sites ? {org._count.vouchers} vouchers
-                  </td>
-                  <td className="px-3 py-3 font-mono text-xs font-semibold text-[#0f6e56]">
-                    TZS {org.walletBalanceTzs.toLocaleString()}
-                  </td>
-                  <td className="px-3 py-3">
-                    <form action={updateOrganizationSubscription} className="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="organizationId" value={org.id} />
-                      <select
-                        name="subscriptionStatus"
-                        defaultValue={org.subscriptionStatus}
-                        className="rounded-lg border border-[#10231f]/20 bg-white px-2 py-1 text-xs"
-                      >
-                        <option value="TRIAL">TRIAL</option>
-                        <option value="ACTIVE">ACTIVE</option>
-                        <option value="EXPIRED">EXPIRED</option>
-                        <option value="CANCELLED">CANCELLED</option>
-                      </select>
-                      <select
-                        name="subscriptionPlan"
-                        defaultValue={org.subscriptionPlan ?? ""}
-                        className="rounded-lg border border-[#10231f]/20 bg-white px-2 py-1 text-xs"
-                      >
-                        <option value="">No Plan</option>
-                        <option value="NGORONGORO">NGORONGORO</option>
-                        <option value="SERENGETI">SERENGETI</option>
-                        <option value="MIKUMI">MIKUMI</option>
-                        <option value="KILIMANJARO">KILIMANJARO</option>
-                      </select>
-                      <button
-                        type="submit"
-                        className="rounded-lg bg-[#10231f] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1b3a34]"
-                      >
-                        Hifadhi
-                      </button>
-                    </form>
+              {recentPayments.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-3 py-6 text-center text-xs text-[#3e524c]">
+                    Hakuna malipo yaliyorekodiwa bado.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                recentPayments.map((p) => (
+                  <tr key={p.id} className="border-t border-[#10231f]/10">
+                    <td className="px-3 py-3">
+                      <p className="font-semibold text-[#10231f]">{p.organization?.name ?? "?"}</p>
+                      <p className="text-xs text-[#3e524c]">{p.site?.name ?? "Platform Plan"}</p>
+                    </td>
+                    <td className="px-3 py-3 font-mono text-xs text-[#10231f]">{p.purpose}</td>
+                    <td className="px-3 py-3 font-mono text-xs font-semibold text-[#0f6e56]">
+                      TZS {p.amountTzs.toLocaleString()}
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="rounded-full bg-[#e7f5ef] px-2.5 py-0.5 text-xs font-semibold text-[#0c5a47]">
+                        {p.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3 font-mono text-xs text-[#3e524c]">
+                      {new Date(p.createdAt).toLocaleString("en-GB")}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
