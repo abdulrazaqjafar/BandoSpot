@@ -1,3 +1,4 @@
+﻿export const maxDuration = 30;
 import { applySnippeEvent } from "@/lib/fulfillment";
 import { SnippeError, verifySnippeWebhook } from "@/lib/snippe";
 

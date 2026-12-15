@@ -1,3 +1,4 @@
+﻿export const maxDuration = 30;
 import { pollVoucherPayment } from "@/lib/fulfillment";
 import { localeFromCookieHeader } from "@/lib/i18n";
 import { localize } from "@/lib/phrases";

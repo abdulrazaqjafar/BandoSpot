@@ -1,3 +1,4 @@
+﻿export const maxDuration = 30;
 import { fingerprintUserAgent } from "@/lib/fingerprint";
 import { readPortalContext, startVoucherPurchase } from "@/lib/fulfillment";
 import { localeFromCookieHeader } from "@/lib/i18n";

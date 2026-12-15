@@ -1,3 +1,4 @@
+﻿export const maxDuration = 30;
 import { pollSaasPayment } from "@/lib/fulfillment";
 
 export async function GET(request: Request, context: { params: Promise<{ paymentId: string }> }) {

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+﻿import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API_BASE = "https://api.snippe.sh";
 
@@ -90,7 +90,7 @@ async function snippeFetch(path: string, init?: RequestInit) {
   });
   const body = (await response.json().catch(() => null)) as SnippeEnvelope | null;
   if (!response.ok || !body?.data?.reference) {
-    throw new SnippeError(body?.message || "Snippe could not complete that request.", response.status || 502);
+    throw new SnippeError(body?.message || (response.status >= 502 ? "Mtandao wa malipo (Snippe) umechelewa kujibu. Jaribu tena baada ya muda mfupi." : "Snippe could not complete that request."), response.status || 502);
   }
   return {
     reference: body.data.reference,
