@@ -23,13 +23,22 @@ export function SessionGuard({ logoutAction }: { logoutAction: () => Promise<voi
       timerRef.current = setTimeout(triggerLogout, IDLE_TIMEOUT_MS);
     };
 
+    // Futa session cookie mara tu tab inapofungwa
+    const handlePageHide = (event: PageTransitionEvent) => {
+      if (!event.persisted) {
+        navigator.sendBeacon("/api/auth/logout");
+      }
+    };
+
     const events = ["mousedown", "keydown", "touchstart", "scroll"];
     events.forEach((event) => window.addEventListener(event, resetTimer, { passive: true }));
+    window.addEventListener("pagehide", handlePageHide);
     resetTimer();
 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
       events.forEach((event) => window.removeEventListener(event, resetTimer));
+      window.removeEventListener("pagehide", handlePageHide);
     };
   }, [logoutAction, router]);
 

@@ -13,8 +13,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
-  if (isAuthPage && session && request.nextUrl.searchParams.get("session") !== "expired") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (isAuthPage && session) {
+    const response = NextResponse.next();
+    response.cookies.delete(SESSION_COOKIE);
+    return response;
   }
 
   return NextResponse.next();
