@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
@@ -49,18 +49,54 @@ export function PortalScreen({
   const locale = useLocale();
   const copy = messages(locale).portal;
 
+  const [savedRouter, setSavedRouter] = useState<RouterHints>(router);
+
   useEffect(() => {
-    if (!login?.redirectUrl) return;
+    const key = `bandospot_router_${siteId}`;
+    if (router.linkLogin || router.mac) {
+      const merged: RouterHints = {
+        mac: router.mac || "",
+        ip: router.ip || "",
+        linkLogin: router.linkLogin || "http://wifi.bandospot.net/login",
+        chapId: router.chapId || "",
+        chapChallenge: router.chapChallenge || "",
+      };
+      setSavedRouter(merged);
+      try {
+        sessionStorage.setItem(key, JSON.stringify(merged));
+      } catch {}
+    } else {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (raw) {
+          setSavedRouter(JSON.parse(raw) as RouterHints);
+        } else {
+          setSavedRouter((prev) => ({
+            ...prev,
+            linkLogin: prev.linkLogin || "http://wifi.bandospot.net/login",
+          }));
+        }
+      } catch {}
+    }
+  }, [router, siteId]);
+
+  useEffect(() => {
+    if (!login) return;
     const connectNow = () => {
-      window.location.replace(login.redirectUrl);
+      if (formRef.current && login.action) {
+        formRef.current.submit();
+      } else if (login.redirectUrl) {
+        window.location.assign(login.redirectUrl);
+      }
     };
-    connectNow();
+    const timer = window.setTimeout(connectNow, 250);
     const onVisible = () => {
       if (document.visibilityState === "visible") connectNow();
     };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", connectNow);
     return () => {
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", connectNow);
     };
@@ -74,7 +110,7 @@ export function PortalScreen({
       const response = await fetch(`/api/portal/${siteId}/payments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packageId, phone, ...router }),
+        body: JSON.stringify({ packageId, phone, ...savedRouter }),
       });
       const body = (await response.json()) as {
         error?: string;
@@ -113,7 +149,7 @@ export function PortalScreen({
       const response = await fetch(`/api/portal/${siteId}/voucher`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, ...router }),
+        body: JSON.stringify({ code, ...savedRouter }),
       });
       const body = (await response.json()) as {
         error?: string;
