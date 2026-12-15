@@ -42,6 +42,7 @@ export function PortalScreen({
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"info" | "error">("info");
   const [pending, setPending] = useState(false);
   const [login, setLogin] = useState<HotspotLogin | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -62,16 +63,28 @@ export function PortalScreen({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ packageId, phone, ...router }),
       });
-      const body = (await response.json()) as { error?: string; paymentId?: string; clientToken?: string };
+      const body = (await response.json()) as {
+        error?: string;
+        paymentId?: string;
+        clientToken?: string;
+      };
       if (!response.ok || !body.paymentId || !body.clientToken) {
+        setMessageTone("error");
         setMessage(body.error ?? copy.payFailed);
         return;
       }
+      setMessageTone("info");
       setMessage(copy.payStarted);
       const paid = await waitForPayment(body.paymentId, body.clientToken, copy);
-      if (paid.login) setLogin(paid.login);
-      else if (paid.code) setMessage(copy.payDoneNoLink(paid.code));
-      else setMessage(paid.error ?? copy.payFailed);
+      if (paid.login) {
+        setLogin(paid.login);
+      } else if (paid.code) {
+        setMessageTone("info");
+        setMessage(copy.payDoneNoLink(paid.code));
+      } else {
+        setMessageTone("error");
+        setMessage(paid.error ?? copy.payFailed);
+      }
     } finally {
       setPending(false);
     }
@@ -87,132 +100,235 @@ export function PortalScreen({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code, ...router }),
       });
-      const body = (await response.json()) as { error?: string; login?: HotspotLogin | null; code?: string };
+      const body = (await response.json()) as {
+        error?: string;
+        login?: HotspotLogin | null;
+        code?: string;
+      };
       if (!response.ok) {
+        setMessageTone("error");
         setMessage(body.error ?? copy.voucherRejected);
         return;
       }
-      if (body.login) setLogin(body.login);
-      else setMessage(copy.voucherNoLink(body.code ?? ""));
+      if (body.login) {
+        setLogin(body.login);
+      } else {
+        setMessageTone("info");
+        setMessage(copy.voucherNoLink(body.code ?? ""));
+      }
     } finally {
       setPending(false);
     }
   }
 
+  const deviceLabel = [deviceModel, osName].filter(Boolean).join(" • ");
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-5 bg-[#f4f1ea] px-4 py-6">
-      <header className="panel px-4 py-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold tracking-tight text-[#0f6e56]">BandoSpot</p>
-          <LanguageSwitch locale={locale} />
+    <div className="min-h-dvh w-full bg-[#f4f1ea] px-3 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-center sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-md flex-col gap-4 sm:max-w-lg sm:gap-5">
+        <header className="panel px-4 py-4 sm:px-6 sm:py-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#0f6e56]" />
+              <p className="text-sm font-bold tracking-tight text-[#0f6e56]">BandoSpot</p>
+            </div>
+            <LanguageSwitch locale={locale} />
+          </div>
+          <h1 className="mt-3 break-words text-xl font-bold tracking-tight text-[#10231f] sm:text-2xl">
+            {siteName}
+          </h1>
+          {deviceLabel ? (
+            <p className="mt-1 truncate text-xs text-[#3e524c] sm:text-sm">{deviceLabel}</p>
+          ) : null}
+        </header>
+
+        <div className="panel grid grid-cols-2 gap-1 p-1.5" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "buy"}
+            className={`min-h-[44px] rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+              tab === "buy"
+                ? "bg-[#0f6e56] text-white shadow-sm"
+                : "text-[#10231f] hover:bg-[#10231f]/5"
+            }`}
+            onClick={() => {
+              setTab("buy");
+              setMessage("");
+            }}
+          >
+            {copy.buy}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "voucher"}
+            className={`min-h-[44px] rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+              tab === "voucher"
+                ? "bg-[#0f6e56] text-white shadow-sm"
+                : "text-[#10231f] hover:bg-[#10231f]/5"
+            }`}
+            onClick={() => {
+              setTab("voucher");
+              setMessage("");
+            }}
+          >
+            {copy.voucher}
+          </button>
         </div>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#10231f]">{siteName}</h1>
-        <p className="mt-1 text-sm text-[#3e524c]">
-          {deviceModel} · {osName}
-        </p>
-      </header>
 
-      <div className="panel grid grid-cols-2 p-1">
-        <button
-          type="button"
-          className={`rounded-full px-3 py-2 text-sm font-semibold ${tab === "buy" ? "bg-[#0f6e56] text-white" : "text-[#10231f]"}`}
-          onClick={() => setTab("buy")}
-        >
-          {copy.buy}
-        </button>
-        <button
-          type="button"
-          className={`rounded-full px-3 py-2 text-sm font-semibold ${tab === "voucher" ? "bg-[#0f6e56] text-white" : "text-[#10231f]"}`}
-          onClick={() => setTab("voucher")}
-        >
-          {copy.voucher}
-        </button>
-      </div>
-
-      {tab === "buy" ? (
-        <form onSubmit={buy} className="flex flex-col gap-3 panel p-4">
-          {packages.length === 0 ? (
-            <p className="text-sm text-[#243833]">{copy.noPackages}</p>
-          ) : (
-            packages.map((item) => (
-              <label
-                key={item.id}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#10231f]/10 px-3 py-3 has-[:checked]:border-[#0f6e56] has-[:checked]:bg-[#e7f5ef]"
+        {tab === "buy" ? (
+          <form onSubmit={buy} className="panel flex flex-col gap-4 p-4 sm:p-6">
+            {packages.length === 0 ? (
+              <p className="rounded-xl bg-[#10231f]/5 px-4 py-3 text-sm text-[#243833]">
+                {copy.noPackages}
+              </p>
+            ) : (
+              <div
+                className={`grid gap-2.5 ${
+                  packages.length > 3 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
+                }`}
               >
-                <span>
-                  <span className="block text-sm font-semibold text-[#10231f]">{item.name}</span>
-                  <span className="block text-xs text-[#3e524c]">{formatDuration(item.durationMins, locale)}</span>
-                </span>
-                <span className="text-sm font-semibold text-[#0f6e56]">{formatTzs(item.priceTzs)}</span>
-                <input
-                  type="radio"
-                  name="packageId"
-                  value={item.id}
-                  checked={packageId === item.id}
-                  onChange={() => setPackageId(item.id)}
-                  className="sr-only"
-                />
-              </label>
-            ))
-          )}
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-[#10231f]">
-            {copy.phone}
-            <input
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="0712345678"
-              className="h-12 rounded-xl border border-[#10231f]/15 px-3 text-base"
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={pending || packages.length === 0}
-            className="h-12 rounded-full bg-[#0f6e56] text-sm font-semibold text-white disabled:opacity-50"
-          >
-            {pending ? copy.waitingPay : copy.pay}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={redeem} className="flex flex-col gap-3 panel p-4">
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-[#10231f]">
-            {copy.voucherCode}
-            <input
-              value={code}
-              onChange={(event) => setCode(event.target.value.toUpperCase())}
-              autoCapitalize="characters"
-              maxLength={6}
-              placeholder="AB23CD"
-              className="h-12 rounded-xl border border-[#10231f]/15 px-3 text-center font-mono text-2xl tracking-[0.3em]"
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-12 rounded-full bg-[#0f6e56] text-sm font-semibold text-white disabled:opacity-50"
-          >
-            {pending ? copy.checking : copy.enter}
-          </button>
-        </form>
-      )}
+                {packages.map((item) => {
+                  const selected = packageId === item.id;
+                  return (
+                    <label
+                      key={item.id}
+                      className={`flex min-h-[60px] cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-all active:scale-[0.99] ${
+                        selected
+                          ? "border-[#0f6e56] bg-[#e7f5ef] ring-1 ring-[#0f6e56]"
+                          : "border-[#10231f]/12 bg-white/70 hover:border-[#0f6e56]/40"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                            selected ? "border-[#0f6e56]" : "border-[#10231f]/30"
+                          }`}
+                        >
+                          {selected ? (
+                            <span className="h-2 w-2 rounded-full bg-[#0f6e56]" />
+                          ) : null}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-[#10231f]">
+                            {item.name}
+                          </span>
+                          <span className="block text-xs text-[#3e524c]">
+                            {formatDuration(item.durationMins, locale)}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-[#0f6e56]">
+                        {formatTzs(item.priceTzs)}
+                      </span>
+                      <input
+                        type="radio"
+                        name="packageId"
+                        value={item.id}
+                        checked={selected}
+                        onChange={() => setPackageId(item.id)}
+                        className="sr-only"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            )}
 
-      {message ? <p className="text-sm text-[#10231f]">{message}</p> : null}
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-[#10231f]">
+              <span>{copy.phone}</span>
+              <input
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="0712345678"
+                className="h-12 w-full rounded-xl border border-[#10231f]/15 bg-white px-3.5 text-base tabular-nums text-[#10231f] outline-none transition-colors focus:border-[#0f6e56] focus:ring-2 focus:ring-[#0f6e56]/20"
+                required
+              />
+            </label>
 
-      {login ? (
-        <form ref={formRef} method="post" action={login.action}>
-          <input type="hidden" name="username" value={login.username} />
-          <input type="hidden" name="password" value={login.password} />
-          {login.chapId ? <input type="hidden" name="chap-id" value={login.chapId} /> : null}
-          {login.chapChallenge ? <input type="hidden" name="chap-challenge" value={login.chapChallenge} /> : null}
-          <button type="submit" className="text-sm font-semibold text-[#0f6e56]">
-            {copy.connectWifi}
-          </button>
-        </form>
-      ) : null}
-    </main>
+            <button
+              type="submit"
+              disabled={pending || packages.length === 0}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0f6e56] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0c5945] active:scale-[0.99] disabled:opacity-50"
+            >
+              {pending ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span>{copy.waitingPay}</span>
+                </>
+              ) : (
+                copy.pay
+              )}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={redeem} className="panel flex flex-col gap-4 p-4 sm:p-6">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-[#10231f]">
+              <span>{copy.voucherCode}</span>
+              <input
+                value={code}
+                onChange={(event) => setCode(event.target.value.toUpperCase())}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={6}
+                placeholder="AB23CD"
+                className="h-14 w-full rounded-xl border border-[#10231f]/15 bg-white px-3 text-center font-mono text-2xl font-bold tracking-[0.25em] text-[#10231f] outline-none transition-colors focus:border-[#0f6e56] focus:ring-2 focus:ring-[#0f6e56]/20 sm:tracking-[0.35em]"
+                required
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={pending}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0f6e56] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0c5945] active:scale-[0.99] disabled:opacity-50"
+            >
+              {pending ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span>{copy.checking}</span>
+                </>
+              ) : (
+                copy.enter
+              )}
+            </button>
+          </form>
+        )}
+
+        {message ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`rounded-2xl border px-4 py-3.5 text-sm leading-relaxed ${
+              messageTone === "error"
+                ? "border-red-200 bg-red-50 text-red-900"
+                : "border-[#0f6e56]/25 bg-[#e7f5ef] text-[#10231f]"
+            }`}
+          >
+            {message}
+          </div>
+        ) : null}
+
+        {login ? (
+          <form ref={formRef} method="post" action={login.action} className="text-center">
+            <input type="hidden" name="username" value={login.username} />
+            <input type="hidden" name="password" value={login.password} />
+            {login.chapId ? <input type="hidden" name="chap-id" value={login.chapId} /> : null}
+            {login.chapChallenge ? (
+              <input type="hidden" name="chap-challenge" value={login.chapChallenge} />
+            ) : null}
+            <button
+              type="submit"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-[#0f6e56] px-5 text-sm font-semibold text-[#0f6e56]"
+            >
+              {copy.connectWifi}
+            </button>
+          </form>
+        ) : null}
+      </main>
+    </div>
   );
 }
 

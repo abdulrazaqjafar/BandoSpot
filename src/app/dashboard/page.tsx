@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Radio, Smartphone, Sparkles } from "lucide-react";
+import { ArrowUpRight, Radio, Smartphone, Sparkles } from "lucide-react";
 import { AiHealthBanner } from "@/components/dashboard/ai-health-banner";
 import { PageLoading } from "@/components/ui/page-loading";
 import { isOwner } from "@/lib/access";
@@ -27,35 +27,65 @@ async function OverviewPanel() {
   const activeUsers = report.gauges.reduce((sum, gauge) => sum + gauge.activeUsers, 0);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 sm:gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{t.overview.title}</h1>
-        <p className="mt-1 text-sm text-[#243833]">
+        <h1 className="text-xl font-semibold tracking-tight text-[#10231f] sm:text-2xl">
+          {t.overview.title}
+        </h1>
+        <p className="mt-1 text-sm leading-relaxed text-[#243833]">
           {owner ? t.overview.owner(user.organizationName) : t.overview.cashier}
         </p>
       </div>
+
       <AiHealthBanner report={report} />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Link href="/dashboard/sites" className="panel p-5">
-          <p className="flex items-center gap-2 text-sm text-[#3e524c]">
-            <Radio className="size-4 text-[#0f6e56]" />
-            {t.overview.sites}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Link
+          href="/dashboard/sites"
+          className="panel group flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 active:scale-[0.99] sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-xs font-medium text-[#3e524c] sm:text-sm">
+              <Radio className="size-4 shrink-0 text-[#0f6e56]" />
+              <span className="truncate">{t.overview.sites}</span>
+            </p>
+            <ArrowUpRight className="size-4 shrink-0 text-[#3e524c]/50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f6e56]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[#10231f] sm:mt-3 sm:text-3xl">
+            {siteCount}
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#10231f]">{siteCount}</p>
         </Link>
-        <Link href="/dashboard/devices" className="panel p-5">
-          <p className="flex items-center gap-2 text-sm text-[#3e524c]">
-            <Smartphone className="size-4 text-[#0f6e56]" />
-            {t.overview.clients}
+
+        <Link
+          href="/dashboard/devices"
+          className="panel group flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 active:scale-[0.99] sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-xs font-medium text-[#3e524c] sm:text-sm">
+              <Smartphone className="size-4 shrink-0 text-[#0f6e56]" />
+              <span className="truncate">{t.overview.clients}</span>
+            </p>
+            <ArrowUpRight className="size-4 shrink-0 text-[#3e524c]/50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f6e56]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[#10231f] sm:mt-3 sm:text-3xl">
+            {activeUsers}
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#10231f]">{activeUsers}</p>
         </Link>
-        <Link href="/dashboard/ai-insights" className="panel p-5">
-          <p className="flex items-center gap-2 text-sm text-[#3e524c]">
-            <Sparkles className="size-4 text-[#0f6e56]" />
-            {t.overview.alerts}
+
+        <Link
+          href="/dashboard/ai-insights"
+          className="panel group col-span-2 flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 active:scale-[0.99] sm:col-span-1 sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-xs font-medium text-[#3e524c] sm:text-sm">
+              <Sparkles className="size-4 shrink-0 text-[#0f6e56]" />
+              <span className="truncate">{t.overview.alerts}</span>
+            </p>
+            <ArrowUpRight className="size-4 shrink-0 text-[#3e524c]/50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f6e56]" />
+          </div>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-[#10231f] sm:mt-3 sm:text-3xl">
+            {report.alerts.length}
           </p>
-          <p className="mt-1 text-2xl font-semibold text-[#10231f]">{report.alerts.length}</p>
         </Link>
       </div>
     </div>

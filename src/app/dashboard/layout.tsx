@@ -6,10 +6,10 @@ import { PageLoading } from "@/components/ui/page-loading";
 async function DashboardFrame({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   return (
-    <div className="flex min-h-screen flex-col bg-[#efeae1] print:block print:bg-white md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-[#efeae1] print:block print:bg-white md:flex-row">
       <Sidebar user={user} />
       <div className="min-w-0 flex-1 print:bg-white">
-        <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 print:max-w-none print:px-0 print:py-0">
+        <main className="mx-auto w-full max-w-5xl px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8 lg:px-8 print:max-w-none print:px-0 print:py-0">
           {children}
         </main>
       </div>
@@ -21,7 +21,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <Suspense
       fallback={
-        <div className="bg-[#f4f1ea] px-4 py-12">
+        <div className="min-h-dvh bg-[#f4f1ea] px-4 py-12">
           <PageLoading />
         </div>
       }

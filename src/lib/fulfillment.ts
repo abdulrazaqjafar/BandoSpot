@@ -259,7 +259,8 @@ export async function startVoucherPurchase(input: {
       where: { id: paymentId },
       data: { snippeReference: remote.reference },
     });
-    if (remote.status === "completed") {
+    const remoteStatus = remote.status.toLowerCase();
+    if (remoteStatus === "completed" || remoteStatus === "paid") {
       await fulfillSnippeReference(remote.reference, remote.amountTzs, null);
     }
     return { paymentId, clientToken };
@@ -344,7 +345,8 @@ export async function startSaasSubscription(input: {
       where: { id: payment.id },
       data: { snippeReference: remote.reference },
     });
-    if (remote.status === "completed") {
+    const remoteStatus = remote.status.toLowerCase();
+    if (remoteStatus === "completed" || remoteStatus === "paid") {
       await fulfillSnippeReference(remote.reference, remote.amountTzs, null);
     }
     return { paymentId: payment.id, clientToken };
@@ -375,7 +377,7 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
     });
     if (!payment || payment.status === PaymentStatus.COMPLETED) return;
     if (payment.status !== PaymentStatus.PENDING) return;
-    if (amountTzs === null || amountTzs !== payment.amountTzs) {
+    if (amountTzs !== null && amountTzs !== payment.amountTzs) {
       throw new SnippeError("Payment amount does not match the BandoSpot charge.", 400);
     }
 
@@ -449,21 +451,49 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
 }
 
 export async function markSnippePaymentFailed(reference: string) {
-  await prisma.payment.updateMany({
+  const pendingPayments = await prisma.payment.findMany({
     where: { snippeReference: reference, status: PaymentStatus.PENDING },
-    data: { status: PaymentStatus.FAILED },
+    select: { id: true, voucherId: true },
   });
+  if (pendingPayments.length === 0) return;
+
+  const voucherIds = pendingPayments
+    .map((p) => p.voucherId)
+    .filter((id): id is string => Boolean(id));
+
+  await prisma.$transaction([
+    prisma.payment.updateMany({
+      where: { id: { in: pendingPayments.map((p) => p.id) }, status: PaymentStatus.PENDING },
+      data: { status: PaymentStatus.FAILED, voucherId: null },
+    }),
+    ...(voucherIds.length > 0
+      ? [
+          prisma.voucher.deleteMany({
+            where: { id: { in: voucherIds }, status: VoucherStatus.PENDING },
+          }),
+        ]
+      : []),
+  ]);
 }
 
 export async function applySnippeEvent(event: SnippeWebhookEvent) {
   const reference = event.data?.reference;
   if (!reference) return;
-  const type = event.type ?? "";
-  if (type === "payment.completed") {
+  const type = (event.type ?? "").toLowerCase();
+  const dataStatus = (event.data?.status ?? "").toLowerCase();
+
+  if (type === "payment.completed" || type === "charge.completed" || dataStatus === "completed" || dataStatus === "paid") {
     await fulfillSnippeReference(reference, webhookAmountTzs(event), event.id ?? null);
     return;
   }
-  if (type === "payment.failed" || type === "payment.expired" || type === "payment.voided") {
+  if (
+    type === "payment.failed" ||
+    type === "payment.expired" ||
+    type === "payment.voided" ||
+    dataStatus === "failed" ||
+    dataStatus === "expired" ||
+    dataStatus === "voided"
+  ) {
     await markSnippePaymentFailed(reference);
   }
 }
@@ -477,9 +507,10 @@ export async function pollSaasPayment(paymentId: string, clientToken: string) {
   if (payment.status === PaymentStatus.PENDING && payment.snippeReference) {
     try {
       const remote = await getMobileMoneyPayment(payment.snippeReference);
-      if (remote.status === "completed") {
+      const status = remote.status.toLowerCase();
+      if (status === "completed" || status === "paid") {
         await fulfillSnippeReference(payment.snippeReference, remote.amountTzs, null);
-      } else if (remote.status === "failed" || remote.status === "expired" || remote.status === "voided") {
+      } else if (status === "failed" || status === "expired" || status === "voided") {
         await markSnippePaymentFailed(payment.snippeReference);
       }
     } catch (error) {
@@ -513,9 +544,10 @@ export async function pollVoucherPayment(paymentId: string, clientToken: string)
   if (payment.status === PaymentStatus.PENDING && payment.snippeReference) {
     try {
       const remote = await getMobileMoneyPayment(payment.snippeReference);
-      if (remote.status === "completed") {
+      const status = remote.status.toLowerCase();
+      if (status === "completed" || status === "paid") {
         await fulfillSnippeReference(payment.snippeReference, remote.amountTzs, null);
-      } else if (remote.status === "failed" || remote.status === "expired" || remote.status === "voided") {
+      } else if (status === "failed" || status === "expired" || status === "voided") {
         await markSnippePaymentFailed(payment.snippeReference);
       }
     } catch (error) {
@@ -539,7 +571,4 @@ export async function pollVoucherPayment(paymentId: string, clientToken: string)
     login: loginFor(current.voucher.code, {
       linkLogin: current.linkLogin,
       chapId: current.chapId,
-      chapChallenge: current.chapChallenge,
-    }),
-  };
-}
+      chapChallenge: current.

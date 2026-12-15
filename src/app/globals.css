@@ -15,11 +15,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html,
 body {
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
@@ -34,16 +38,26 @@ body {
   box-shadow: var(--shadow);
 }
 
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 main h1 {
   letter-spacing: -0.025em;
 }
 
 main table {
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
 }
 
 main thead th {
+  white-space: nowrap;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
