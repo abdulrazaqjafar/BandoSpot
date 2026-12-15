@@ -77,7 +77,6 @@ export async function createSite(
       });
       revalidatePath("/dashboard/sites");
       revalidatePath("/dashboard");
-      revalidatePath(`/portal/${site.id}`);
       revalidatePath("/dashboard/cashiers");
       return { created: { nasIdentifier, radiusSecret } };
     } catch (error) {
@@ -136,6 +135,8 @@ export async function updateSite(
   });
 
   revalidatePath("/dashboard/sites");
+  revalidatePath("/dashboard");
+  revalidatePath(`/portal/${site.id}`);
   return { message: copy.siteUpdated };
 }
 
