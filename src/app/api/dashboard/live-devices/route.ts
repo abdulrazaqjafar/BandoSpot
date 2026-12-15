@@ -15,7 +15,7 @@ export async function GET() {
     take: 100,
     include: {
       site: { select: { name: true } },
-      voucher: { select: { code: true } },
+      voucher: { select: { code: true, expiresAt: true } },
     },
   });
 
@@ -28,9 +28,12 @@ export async function GET() {
     osName: s.osName,
     siteName: s.site.name,
     voucherCode: s.voucher?.code ?? null,
+    expiresAt: s.voucher?.expiresAt ? s.voucher.expiresAt.toISOString() : null,
     online: s.isOnline && now - s.lastSeenAt.getTime() < ONLINE_MS,
     downloadBps: s.downloadBps,
     uploadBps: s.uploadBps,
+    lastBytesIn: s.lastBytesIn.toString(),
+    lastBytesOut: s.lastBytesOut.toString(),
     signalDbm: s.signalDbm,
     distanceMeters: s.distanceMeters,
     lastSeenAt: s.lastSeenAt.toISOString(),

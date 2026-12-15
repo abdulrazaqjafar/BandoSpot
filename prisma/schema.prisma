@@ -123,6 +123,7 @@ model Site {
   routerModel         String
   wifiSsid24          String?
   wifiSsid5           String?
+  logoUrl             String?
   maxRecommendedUsers Int
   ttlProtection       Boolean         @default(false)
   nasIdentifier       String          @unique

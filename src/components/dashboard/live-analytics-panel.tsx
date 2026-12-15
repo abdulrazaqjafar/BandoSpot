@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, ArrowDown, ArrowUp, HardDrive, MapPin, Wifi } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, Clock, HardDrive, MapPin, UserX, Wifi } from "lucide-react";
 
 export type LiveDeviceItem = {
   id: string;
@@ -11,6 +11,7 @@ export type LiveDeviceItem = {
   osName: string;
   siteName: string;
   voucherCode: string | null;
+  expiresAt?: string | null;
   online: boolean;
   downloadBps: number;
   uploadBps: number;
@@ -33,6 +34,19 @@ function formatBytes(raw?: number | string): string {
   if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
   if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
   return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+}
+
+function formatRemaining(expiresAt?: string | null, online?: boolean): string {
+  if (!expiresAt) return online ? "Bila kikomo" : "?";
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  if (!Number.isFinite(diffMs) || diffMs <= 0) return "Imeisha";
+  const totalMins = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMins / 1440);
+  const hours = Math.floor((totalMins % 1440) / 60);
+  const mins = totalMins % 60;
+  if (days > 0) return days + "d " + hours + "h";
+  if (hours > 0) return hours + "h " + mins + "m";
+  return Math.max(1, mins) + "m";
 }
 
 function signalQuality(dbm: number | null): string {
@@ -60,27 +74,41 @@ export function LiveAnalyticsPanel({
   compact?: boolean;
 }) {
   const [items, setItems] = useState<LiveDeviceItem[]>(initialItems);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
+
+  const refreshNow = async () => {
+    try {
+      const res = await fetch("/api/dashboard/live-devices", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { items?: LiveDeviceItem[] };
+      if (Array.isArray(data.items)) setItems(data.items);
+    } catch {
+      // ignore transient errors
+    }
+  };
 
   useEffect(() => {
-    let active = true;
-    const poll = async () => {
-      try {
-        const res = await fetch("/api/dashboard/live-devices", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as { items?: LiveDeviceItem[] };
-        if (active && Array.isArray(data.items)) {
-          setItems(data.items);
-        }
-      } catch {
-        // ignore transient network errors
-      }
-    };
-    const timer = setInterval(poll, 10000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
+    const timer = setInterval(refreshNow, 10000);
+    return () => clearInterval(timer);
   }, []);
+
+  const handleRevoke = async (sessionId: string) => {
+    setRevokingId(sessionId);
+    try {
+      const res = await fetch("/api/dashboard/live-devices/" + encodeURIComponent(sessionId) + "/revoke", {
+        method: "POST",
+      });
+      if (res.ok) {
+        setItems((prev) =>
+          prev.map((row) =>
+            row.id === sessionId ? { ...row, online: false, downloadBps: 0, uploadBps: 0, expiresAt: new Date().toISOString() } : row,
+          ),
+        );
+      }
+    } finally {
+      setRevokingId(null);
+    }
+  };
 
   const onlineItems = items.filter((i) => i.online);
   const activeStreamingCount = onlineItems.filter((i) => i.downloadBps + i.uploadBps >= 5000).length;
@@ -170,12 +198,27 @@ export function LiveAnalyticsPanel({
                   </p>
                 </div>
               </div>
-              <div className="mt-2.5 flex items-center justify-between border-t border-[#10231f]/8 pt-2 text-[11px] text-[#3e524c]">
-                <span className="font-mono">{d.macAddress}</span>
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#10231f]/8 pt-2 text-[11px] text-[#3e524c]">
+                <span className="inline-flex items-center gap-1 font-mono">
+                  <Clock className="size-3 text-[#0f6e56]" /> Muda: {formatRemaining(d.expiresAt, d.online)}
+                </span>
                 <span className="inline-flex items-center gap-1 font-mono">
                   <HardDrive className="size-3" /> {formatBytes(totalBytes)}
                 </span>
               </div>
+              {d.online && (
+                <div className="mt-3 flex justify-end">
+                  <button
+                    type="button"
+                    disabled={revokingId === d.id}
+                    onClick={() => handleRevoke(d.id)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  >
+                    <UserX className="size-3.5" />
+                    {revokingId === d.id ? "Inatoa..." : "Ondoa Access"}
+                  </button>
+                </div>
+              )}
             </article>
           );
         })}
@@ -189,10 +232,10 @@ export function LiveAnalyticsPanel({
               <th className="px-4 py-3 font-medium">Vocha / Bendi</th>
               <th className="px-4 py-3 font-medium">Download</th>
               <th className="px-4 py-3 font-medium">Upload</th>
+              <th className="px-4 py-3 font-medium">Muda Uliosalia</th>
               <th className="px-4 py-3 font-medium">Umbali & Mawimbi</th>
               <th className="px-4 py-3 font-medium">Data Used</th>
-              <th className="px-4 py-3 font-medium">IP / MAC</th>
-              <th className="px-4 py-3 font-medium">Site</th>
+              <th className="px-4 py-3 font-medium">Kitendo</th>
             </tr>
           </thead>
           <tbody>
@@ -214,7 +257,7 @@ export function LiveAnalyticsPanel({
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-mono font-semibold text-[#10231f]">{d.voucherCode ?? "?"}</p>
-                    <p className="text-xs text-[#3e524c]">{d.deviceModel}</p>
+                    <p className="text-xs text-[#3e524c]">{d.deviceModel} ? {d.siteName}</p>
                   </td>
                   <td className="px-4 py-3 font-mono font-semibold text-[#0f6e56]">
                     ? {formatSpeed(d.downloadBps)}
@@ -222,17 +265,30 @@ export function LiveAnalyticsPanel({
                   <td className="px-4 py-3 font-mono font-semibold text-amber-700">
                     ? {formatSpeed(d.uploadBps)}
                   </td>
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#10231f]">
+                    {formatRemaining(d.expiresAt, d.online)}
+                  </td>
                   <td className="px-4 py-3 font-mono text-xs font-medium text-[#10231f]">
                     {formatDistance(d.distanceMeters, d.signalDbm)}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-[#10231f]">
                     {formatBytes(totalBytes)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-[#3e524c]">
-                    <div>{d.ipAddress}</div>
-                    <div>{d.macAddress}</div>
+                  <td className="px-4 py-3">
+                    {d.online ? (
+                      <button
+                        type="button"
+                        disabled={revokingId === d.id}
+                        onClick={() => handleRevoke(d.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      >
+                        <UserX className="size-3.5" />
+                        {revokingId === d.id ? "Inatoa..." : "Ondoa Access"}
+                      </button>
+                    ) : (
+                      <span className="text-xs text-[#3e524c]">?</span>
+                    )}
                   </td>
-                  <td className="px-4 py-3 text-xs">{d.siteName}</td>
                 </tr>
               );
             })}
