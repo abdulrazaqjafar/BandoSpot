@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { PageLoading } from "@/components/ui/page-loading";
 import Link from "next/link";
 import { PaymentPurpose, PaymentStatus, Role, SoldVia, VoucherStatus } from "@prisma/client";
@@ -68,7 +68,7 @@ async function SalesPanel({
       where: {
         organizationId: user.organizationId,
         soldVia: SoldVia.CASH,
-        status: { not: VoucherStatus.PENDING },
+        status: { in: [VoucherStatus.ACTIVE, VoucherStatus.EXPIRED] },
         ...siteWhere,
       },
       select: {
@@ -257,7 +257,7 @@ async function SalesPanel({
                       {cashier.cashierName}
                     </p>
                     <p className="truncate text-xs text-[#3e524c]">
-                      {cashier.siteName} ·{" "}
+                      {cashier.siteName} Â·{" "}
                       <span className="tabular-nums">
                         {cashier.vouchers} {t.vouchers}
                       </span>
