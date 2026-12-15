@@ -30,7 +30,11 @@ async function authenticate(request: Request, body: unknown) {
       },
     },
   });
-  if (!site || !secretMatches(site.radiusSecret, credentials.secret)) {
+  const sharedSecret = process.env.RADIUS_SHARED_SECRET?.trim();
+  const validSecret =
+    secretMatches(site?.radiusSecret ?? "", credentials.secret) ||
+    (sharedSecret ? secretMatches(sharedSecret, credentials.secret) : false);
+  if (!site || !validSecret) {
     return { error: "unauthorized" as const };
   }
   return { site };

@@ -53,7 +53,8 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
   const rawRadiusIp = radiusServerAddress();
   const address = rosQuote(rawRadiusIp);
   const nas = rosQuote(site.nasIdentifier);
-  const secret = rosQuote(site.radiusSecret);
+  const effectiveSecret = process.env.RADIUS_SHARED_SECRET?.trim() || site.radiusSecret;
+  const secret = rosQuote(effectiveSecret);
   const radiusComment = rosQuote(`BandoSpot ${site.nasIdentifier}`);
   const profile = rosQuote(MIKROTIK_HOTSPOT_PROFILE);
   const serverName = rosQuote(MIKROTIK_HOTSPOT_SERVER);
