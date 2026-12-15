@@ -1,1 +1,297 @@
-﻿
+﻿generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TENANT_OWNER
+  SITE_CASHIER
+}
+
+enum Vendor {
+  MIKROTIK
+  OMADA
+  RUIJIE
+  UNIFI
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum SubscriptionPlan {
+  NGORONGORO
+  SERENGETI
+  MIKUMI
+  KILIMANJARO
+}
+
+enum SoldVia {
+  CASH
+  SNIPPE
+}
+
+enum VoucherStatus {
+  UNUSED
+  PENDING
+  ACTIVE
+  EXPIRED
+}
+
+enum PaymentPurpose {
+  VOUCHER_PURCHASE
+  SAAS_SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum AiAlertKind {
+  CAPACITY_WARNING
+  CLIENT_ISSUE
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  REJECTED
+}
+
+enum PaymentMode {
+  PLATFORM
+  CUSTOM_SNIPPE
+}
+
+model Organization {
+  id                        String             @id @default(cuid())
+  name                      String
+  trialEndsAt               DateTime
+  subscriptionStatus        SubscriptionStatus @default(TRIAL)
+  subscriptionPlan          SubscriptionPlan?
+  subscriptionEndsAt        DateTime?
+  walletBalanceTzs          Int                @default(0)
+  paymentMode               PaymentMode        @default(PLATFORM)
+  customSnippeApiKey        String?
+  customSnippeWebhookSecret String?
+  payoutMethod              String?
+  payoutPhone               String?
+  createdAt                 DateTime           @default(now())
+  updatedAt                 DateTime           @updatedAt
+  users                     User[]
+  sites                     Site[]
+  packages                  Package[]
+  vouchers                  Voucher[]
+  payments                  Payment[]
+  deviceSessions            DeviceSession[]
+  aiAlerts                  AiAlert[]
+  payoutRequests            PayoutRequest[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  name           String
+  passwordHash   String
+  role           Role
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignedSiteId String?
+  assignedSite   Site?        @relation("SiteCashiers", fields: [assignedSiteId], references: [id], onDelete: Restrict)
+  issuedVouchers Voucher[]    @relation("IssuedVouchers")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([assignedSiteId])
+}
+
+model Site {
+  id                  String          @id @default(cuid())
+  name                String
+  location            String
+  vendor              Vendor          @default(MIKROTIK)
+  routerModel         String
+  wifiSsid24          String?
+  wifiSsid5           String?
+  maxRecommendedUsers Int
+  ttlProtection       Boolean         @default(false)
+  nasIdentifier       String          @unique
+  radiusSecret        String
+  organizationId      String
+  organization        Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  cashiers            User[]          @relation("SiteCashiers")
+  packages            Package[]
+  vouchers            Voucher[]
+  payments            Payment[]
+  deviceSessions      DeviceSession[]
+  aiAlerts            AiAlert[]
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  @@index([organizationId])
+}
+
+model Package {
+  id             String       @id @default(cuid())
+  name           String
+  priceTzs       Int
+  durationMins   Int
+  uploadSpeed    String
+  downloadSpeed  String
+  maxDevices     Int
+  siteId         String
+  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vouchers       Voucher[]
+  payments       Payment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([siteId])
+  @@index([organizationId])
+}
+
+model Voucher {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  soldVia        SoldVia         @default(CASH)
+  status         VoucherStatus   @default(UNUSED)
+  batchId        String          @default("")
+  cashierId      String?
+  cashier        User?           @relation("IssuedVouchers", fields: [cashierId], references: [id], onDelete: Restrict)
+  packageId      String
+  package        Package         @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  siteId         String
+  site           Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  phone          String?
+  activatedAt    DateTime?
+  expiresAt      DateTime?
+  payment        Payment?
+  sessions       DeviceSession[]
+  createdAt      DateTime        @default(now())
+
+  @@index([batchId])
+  @@index([siteId])
+  @@index([packageId])
+  @@index([cashierId])
+  @@index([organizationId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Payment {
+  id               String            @id @default(cuid())
+  purpose          PaymentPurpose
+  paymentMode      PaymentMode       @default(PLATFORM)
+  subscriptionPlan SubscriptionPlan?
+  status           PaymentStatus     @default(PENDING)
+  amountTzs        Int
+  netAmountTzs     Int?
+  platformFeeTzs   Int?
+  phone            String
+  snippeReference  String?           @unique
+  clientToken      String
+  idempotencyKey   String            @unique
+  eventId          String?
+  organizationId   String
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  siteId           String?
+  site             Site?             @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  packageId        String?
+  package          Package?          @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  voucherId        String?           @unique
+  voucher          Voucher?          @relation(fields: [voucherId], references: [id], onDelete: SetNull)
+  macAddress       String?
+  ipAddress        String?
+  deviceModel      String?
+  osName           String?
+  linkLogin        String?
+  chapId           String?
+  chapChallenge    String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([organizationId])
+  @@index([siteId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model DeviceSession {
+  id             String       @id @default(cuid())
+  macAddress     String
+  ipAddress      String
+  deviceModel    String
+  osName         String
+  voucherId      String?
+  voucher        Voucher?     @relation(fields: [voucherId], references: [id], onDelete: SetNull)
+  siteId         String
+  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  latencyMs      Int?
+  dropCount      Int          @default(0)
+  isOnline       Boolean      @default(false)
+  lastSeenAt     DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([siteId, macAddress])
+  @@index([organizationId])
+  @@index([voucherId])
+  @@index([lastSeenAt])
+}
+
+model AiAlert {
+  id             String       @id @default(cuid())
+  kind           AiAlertKind
+  fingerprint    String
+  basis          String       @default("")
+  enhanced       Boolean      @default(false)
+  title          String
+  message        String
+  deviceModel    String?
+  macAddress     String?
+  ipAddress      String?
+  readAt         DateTime?
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  siteId         String?
+  site           Site?        @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, fingerprint])
+  @@index([organizationId, readAt])
+  @@index([siteId])
+}
+
+model PayoutRequest {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  amountTzs      Int
+  payoutMethod   String
+  payoutPhone    String
+  status         PayoutStatus @default(PENDING)
+  reference      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([createdAt])
+}
