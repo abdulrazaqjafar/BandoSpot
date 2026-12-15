@@ -217,38 +217,14 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
 
   lines.push(
     "",
-    "  # 11. LIVE TELEMETRY SCHEDULER (Speed & Distance every 15s)
-  :local telemetryUrl `${portalBaseUrl()}/api/sites/${encodeURIComponent(site.nasIdentifier)}/telemetry`
-  :local telemetryHeader ("x-radius-secret: " . ${secret})
-  :local scriptBody (":do {\r\n" . \
-    "  :local json \"{\\\"clients\\\":[\";\r\n" . \
-    "  :local first true;\r\n" . \
-    "  :foreach a in=[/ip hotspot active find] do={\r\n" . \
-    "    :local mac [/ip hotspot active get $a mac-address];\r\n" . \
-    "    :local ip [/ip hotspot active get $a address];\r\n" . \
-    "    :local bin [/ip hotspot active get $a bytes-in];\r\n" . \
-    "    :local bout [/ip hotspot active get $a bytes-out];\r\n" . \
-    "    :local sig \"null\";\r\n" . \
-    "    :local reg [/interface wireless registration-table find where mac-address=$mac];\r\n" . \
-    "    :if ([:len $reg] > 0) do={\r\n" . \
-    "      :local rawSig [/interface wireless registration-table get [:pick $reg 0] signal-strength];\r\n" . \
-    "      :local atPos [:find $rawSig \"@\"];\r\n" . \
-    "      :if ($atPos != nil) do={ :set rawSig [:pick $rawSig 0 $atPos]; }\r\n" . \
-    "      :local dbmPos [:find $rawSig \"dBm\"];\r\n" . \
-    "      :if ($dbmPos != nil) do={ :set rawSig [:pick $rawSig 0 $dbmPos]; }\r\n" . \
-    "      :if ([:len $rawSig] > 0) do={ :set sig $rawSig; }\r\n" . \
-    "    }\r\n" . \
-    "    :if (!$first) do={ :set json ($json . \",\"); }\r\n" . \
-    "    :set first false;\r\n" . \
-    "    :set json ($json . \"{\\\"mac\\\":\\\"\" . $mac . \"\\\",\\\"ip\\\":\\\"\" . $ip . \"\\\",\\\"bytesIn\\\":\" . $bin . \",\\\"bytesOut\\\":\" . $bout . \",\\\"signalDbm\\\":\" . $sig . \"}\");\r\n" . \
-    "  }\r\n" . \
-    "  :set json ($json . \"]}\");\r\n" . \
-    "  /tool fetch url=\"" . $telemetryUrl . "\" mode=https check-certificate=no http-method=post http-header-field=\"" . $telemetryHeader . ",Content-Type: application/json\" http-data=$json output=none;\r\n" . \
-    "} on-error={}")
-  /system scheduler remove [find where name="bandospot-telemetry"]
-  /system scheduler add name="bandospot-telemetry" interval=15s on-event=$scriptBody disabled=no
-
-  /ip dns cache flush",
+    "  # 11. LIVE TELEMETRY SCHEDULER (Speed & Distance every 15s)",
+    `  :local telemetryUrl ${rosQuote(`${portalBaseUrl()}/api/sites/${encodeURIComponent(site.nasIdentifier)}/telemetry`)}`,
+    `  :local telemetryHeader ${rosQuote(`x-radius-secret: ${effectiveSecret}`)}`,
+    "  :local scriptBody \":do {\\r\\n  :local json \\\"{\\\\\\\"clients\\\\\\\":[\\\";\\r\\n  :local first true;\\r\\n  :foreach a in=[/ip hotspot active find] do={\\r\\n    :local mac [/ip hotspot active get $a mac-address];\\r\\n    :local ip [/ip hotspot active get $a address];\\r\\n    :local bin [/ip hotspot active get $a bytes-in];\\r\\n    :local bout [/ip hotspot active get $a bytes-out];\\r\\n    :local sig \\\"null\\\";\\r\\n    :local reg [/interface wireless registration-table find where mac-address=$mac];\\r\\n    :if ([:len $reg] > 0) do={\\r\\n      :local rawSig [/interface wireless registration-table get [:pick $reg 0] signal-strength];\\r\\n      :local atPos [:find $rawSig \\\"@\\\"];\\r\\n      :if ($atPos != nil) do={ :set rawSig [:pick $rawSig 0 $atPos]; }\\r\\n      :local dbmPos [:find $rawSig \\\"dBm\\\"];\\r\\n      :if ($dbmPos != nil) do={ :set rawSig [:pick $rawSig 0 $dbmPos]; }\\r\\n      :if ([:len $rawSig] > 0) do={ :set sig $rawSig; }\\r\\n    }\\r\\n    :if (!$first) do={ :set json ($json . \\\",\\\"); }\\r\\n    :set first false;\\r\\n    :set json ($json . \\\"{\\\\\\\"mac\\\\\\\":\\\\\\\"\\\" . $mac . \\\"\\\\\\\",\\\\\\\"ip\\\\\\\":\\\\\\\"\\\" . $ip . \\\"\\\\\\\",\\\\\\\"bytesIn\\\\\\\":\\\" . $bin . \\\",\\\\\\\"bytesOut\\\\\\\":\\\" . $bout . \\\",\\\\\\\"signalDbm\\\\\\\":\\\" . $sig . \\\"}\\\");\\r\\n  }\\r\\n  :set json ($json . \\\"]}\\\");\\r\\n  /tool fetch url=\\\"$telemetryUrl\\\" mode=https check-certificate=no http-method=post http-header-field=\\\"$telemetryHeader,Content-Type: application/json\\\" http-data=$json output=none;\\r\\n} on-error={}\"",
+    "  /system scheduler remove [find where name=\"bandospot-telemetry\"]",
+    "  /system scheduler add name=\"bandospot-telemetry\" interval=15s on-event=$scriptBody disabled=no",
+    "",
+    "  /ip dns cache flush",
     `  :put "=== BANDOSPOT SETUP COMPLETE FOR ${site.name} ==="`,
     "}",
   );
