@@ -17,6 +17,7 @@ const WALLED_GARDEN_HOSTS = [
 ] as const;
 
 export type MikrotikSiteConfig = {
+  id?: string;
   name: string;
   nasIdentifier: string;
   radiusSecret: string;
@@ -27,12 +28,12 @@ export type MikrotikSiteConfig = {
 
 export function radiusServerAddress() {
   const configured = process.env.RADIUS_SERVER_IP?.trim();
-  return configured || "0.0.0.0";
+  return configured && configured !== "0.0.0.0" ? configured : "169.58.100.229";
 }
 
 export function portalBaseUrl() {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
-  return configured || "https://bandospot.net";
+  return configured || "https://www.bandospot.net";
 }
 
 function rosQuote(value: string) {
@@ -83,12 +84,12 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "    }",
     "  }",
     "",
-    "  # 2. WI-FI SSIDs (Open Wi-Fi - RouterOS v6 & v7)",
+    "  # 2. WI-FI SSIDs (Open Wi-Fi - RouterOS v6 & v7 Safe)",
     "  :do {",
     '    /interface wireless security-profiles set [find default=yes] mode=none authentication-types=""',
     "    :foreach w in=[/interface wireless find] do={",
     "      :local wname [/interface wireless get $w name]",
-    '      :if ($wname = "wlan2") do={',
+    '      :if ($wname = "wlan2" || [:find $wname "5"] != nil) do={',
     "        /interface wireless set $w mode=ap-bridge ssid=$ssid5 security-profile=default disabled=no",
     "      } else={",
     "        /interface wireless set $w mode=ap-bridge ssid=$ssid24 security-profile=default disabled=no",
@@ -96,14 +97,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "    }",
     "  } on-error={}",
     "  :do {",
-    "    :foreach w in=[/interface wifi find] do={",
-    "      :local wname [/interface wifi get $w name]",
-    '      :if ($wname = "wifi2" || [:find $wname "5"] != nil) do={',
-    '        /interface wifi set $w configuration.mode=ap configuration.ssid=$ssid5 security.authentication-types="" disabled=no',
-    "      } else={",
-    '        /interface wifi set $w configuration.mode=ap configuration.ssid=$ssid24 security.authentication-types="" disabled=no',
-    "      }",
-    "    }",
+    '    [:parse ":foreach w in=[/interface wifi find] do={ :local wname [/interface wifi get \\$w name]; :if (\\$wname = \\"wifi2\\" || [:find \\$wname \\"5\\"] != nil) do={ /interface wifi set \\$w configuration.mode=ap configuration.ssid=\\"$ssid5\\" security.authentication-types=\\"\\" disabled=no } else={ /interface wifi set \\$w configuration.mode=ap configuration.ssid=\\"$ssid24\\" security.authentication-types=\\"\\" disabled=no } }"]',
     "  } on-error={}",
     "",
     "  # 3. DETECT BRIDGE & ATTACH WI-FI",
@@ -123,12 +117,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "    }",
     "  } on-error={}",
     "  :do {",
-    "    :foreach w in=[/interface wifi find] do={",
-    "      :local wname [/interface wifi get $w name]",
-    "      :if ([:len [/interface bridge port find where interface=$wname]] = 0) do={",
-    "        /interface bridge port add bridge=$targetBridge interface=$wname",
-    "      }",
-    "    }",
+    '    [:parse ":foreach w in=[/interface wifi find] do={ :local wname [/interface wifi get \\$w name]; :if ([:len [/interface bridge port find where interface=\\$wname]] = 0) do={ /interface bridge port add bridge=\\"$targetBridge\\" interface=\\$wname } }"]',
     "  } on-error={}",
     "",
     "  # 4. GATEWAY IP & DHCP POOL",
@@ -168,7 +157,10 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "",
     "  # 6. RADIUS CLIENT (Compatible across RouterOS v6 & v7)",
     ...removeByComment("/radius", `BandoSpot ${site.nasIdentifier}`),
-    `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s require-message-auth=no comment=${radiusComment}`,
+    `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s comment=${radiusComment}`,
+    "  :do {",
+    `    [:parse "/radius set [find where comment=${rosQuote(`BandoSpot ${site.nasIdentifier}`)}] require-message-auth=no"]`,
+    "  } on-error={}",
     "",
     "  # 7. HOTSPOT PROFILE & SERVER",
     '  :if ([:len [/file find where name="flash/hotspot"]] > 0) do={',
