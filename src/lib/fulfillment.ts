@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { randomBytes } from "node:crypto";
 import {
@@ -571,4 +571,7 @@ export async function pollVoucherPayment(paymentId: string, clientToken: string)
     login: loginFor(current.voucher.code, {
       linkLogin: current.linkLogin,
       chapId: current.chapId,
-      chapChallenge: current.
+      chapChallenge: current.chapChallenge,
+    }),
+  };
+}
