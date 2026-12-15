@@ -1,7 +1,7 @@
 ﻿"use server";
 
 import { revalidatePath } from "next/cache";
-import { PayoutStatus } from "@prisma/client";
+import { PayoutStatus, SubscriptionPlan, SubscriptionStatus } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -44,4 +44,47 @@ export async function updatePayoutStatus(formData: FormData) {
 
   revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/wallet");
+}
+
+export async function updateOrganizationSubscription(formData: FormData) {
+  const user = await requireUser();
+  if (!(await isPlatformAdmin(user.email))) {
+    throw new Error("Unauthorized");
+  }
+
+  const organizationId = String(formData.get("organizationId") ?? "").trim();
+  const statusRaw = String(formData.get("subscriptionStatus") ?? "").trim();
+  const planRaw = String(formData.get("subscriptionPlan") ?? "").trim();
+
+  if (!organizationId) return;
+
+  const validStatuses = new Set<string>(Object.values(SubscriptionStatus));
+  const validPlans = new Set<string>(Object.values(SubscriptionPlan));
+
+  const nextStatus = validStatuses.has(statusRaw)
+    ? (statusRaw as SubscriptionStatus)
+    : undefined;
+  const nextPlan = planRaw === ""
+    ? null
+    : validPlans.has(planRaw)
+      ? (planRaw as SubscriptionPlan)
+      : undefined;
+
+  const endsAt =
+    nextStatus === SubscriptionStatus.ACTIVE
+      ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      : undefined;
+
+  await prisma.organization.update({
+    where: { id: organizationId },
+    data: {
+      ...(nextStatus ? { subscriptionStatus: nextStatus } : {}),
+      ...(nextPlan !== undefined ? { subscriptionPlan: nextPlan } : {}),
+      ...(endsAt ? { subscriptionEndsAt: endsAt } : {}),
+    },
+  });
+
+  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/billing");
+  revalidatePath("/dashboard");
 }

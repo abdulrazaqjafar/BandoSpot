@@ -1,6 +1,6 @@
 ﻿import { redirect } from "next/navigation";
 import { PaymentPurpose, PaymentStatus, PayoutStatus } from "@prisma/client";
-import { isPlatformAdmin, updatePayoutStatus } from "@/app/actions/admin";
+import { isPlatformAdmin, updateOrganizationSubscription, updatePayoutStatus } from "@/app/actions/admin";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -26,6 +26,7 @@ export default async function PlatformAdminPage() {
         walletBalanceTzs: true,
         payoutMethod: true,
         payoutPhone: true,
+        _count: { select: { sites: true, vouchers: true, deviceSessions: true } },
       },
     }),
     prisma.payoutRequest.findMany({
@@ -210,6 +211,79 @@ export default async function PlatformAdminPage() {
           </table>
         </div>
       </div>
+
+      {/* Usimamizi wa Mashirika / Wamiliki (Super Admin) */}
+      <section className="rounded-2xl border border-[#10231f]/12 bg-white p-5">
+        <div className="mb-4">
+          <h2 className="text-lg font-bold text-[#10231f]">
+            Mashirika & Usajili wa Wamiliki ({organizations.length})
+          </h2>
+          <p className="text-xs text-[#10231f]/70">
+            Washa, simamisha, au badilisha kifurushi cha mmiliki yeyote moja kwa moja.
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#f7f4ee] text-xs uppercase text-[#3e524c]">
+              <tr>
+                <th className="px-3 py-2.5">Shirika</th>
+                <th className="px-3 py-2.5">Sites / Vouchers</th>
+                <th className="px-3 py-2.5">Wallet</th>
+                <th className="px-3 py-2.5">Hali & Plan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {organizations.map((org) => (
+                <tr key={org.id} className="border-t border-[#10231f]/10">
+                  <td className="px-3 py-3">
+                    <p className="font-semibold text-[#10231f]">{org.name}</p>
+                    <p className="font-mono text-xs text-[#3e524c]">{org.id}</p>
+                  </td>
+                  <td className="px-3 py-3 font-mono text-xs text-[#10231f]">
+                    {org._count.sites} sites ? {org._count.vouchers} vouchers
+                  </td>
+                  <td className="px-3 py-3 font-mono text-xs font-semibold text-[#0f6e56]">
+                    TZS {org.walletBalanceTzs.toLocaleString()}
+                  </td>
+                  <td className="px-3 py-3">
+                    <form action={updateOrganizationSubscription} className="flex flex-wrap items-center gap-2">
+                      <input type="hidden" name="organizationId" value={org.id} />
+                      <select
+                        name="subscriptionStatus"
+                        defaultValue={org.subscriptionStatus}
+                        className="rounded-lg border border-[#10231f]/20 bg-white px-2 py-1 text-xs"
+                      >
+                        <option value="TRIAL">TRIAL</option>
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="EXPIRED">EXPIRED</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                      </select>
+                      <select
+                        name="subscriptionPlan"
+                        defaultValue={org.subscriptionPlan ?? ""}
+                        className="rounded-lg border border-[#10231f]/20 bg-white px-2 py-1 text-xs"
+                      >
+                        <option value="">No Plan</option>
+                        <option value="NGORONGORO">NGORONGORO</option>
+                        <option value="SERENGETI">SERENGETI</option>
+                        <option value="MIKUMI">MIKUMI</option>
+                        <option value="KILIMANJARO">KILIMANJARO</option>
+                      </select>
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-[#10231f] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1b3a34]"
+                      >
+                        Hifadhi
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
+}
 }

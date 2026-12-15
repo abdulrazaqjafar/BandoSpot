@@ -76,6 +76,8 @@ export async function createSite(
         },
       });
       revalidatePath("/dashboard/sites");
+      revalidatePath("/dashboard");
+      revalidatePath(`/portal/${site.id}`);
       revalidatePath("/dashboard/cashiers");
       return { created: { nasIdentifier, radiusSecret } };
     } catch (error) {
@@ -102,6 +104,11 @@ export async function updateSite(
   const copy = ui(locale).actions;
   const denied = accessDeniedMessage(user.access, locale);
   if (denied) return { message: denied };
+
+  const rawName = String(formData.get("name") ?? "").trim();
+  const rawLocation = String(formData.get("location") ?? "").trim();
+  const rawLogo = String(formData.get("logoUrl") ?? "").trim();
+  const logoUrl = rawLogo ? rawLogo : null;
 
   const parsed = updateSiteSchema.safeParse({
     siteId: formData.get("siteId"),
