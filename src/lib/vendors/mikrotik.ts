@@ -205,6 +205,21 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     );
   }
 
+  if (site.id) {
+    const loginUrl = `${portalBaseUrl()}/api/portal/${encodeURIComponent(site.id)}/login-html`;
+    lines.push(
+      "",
+      "  # 10. AUTO-DOWNLOAD CAPTIVE PORTAL login.html",
+      "  :delay 2s",
+      "  :do {",
+      `    /tool fetch url=${rosQuote(loginUrl)} mode=https check-certificate=no dst-path=($hsDir . "/login.html")`,
+      '    :put "=== login.html DOWNLOADED SUCCESSFULLY ==="',
+      "  } on-error={",
+      '    :put "WARNING: Could not download login.html automatically. Ensure ether1 has internet or upload login.html manually."',
+      "  }",
+    );
+  }
+
   lines.push(
     "",
     "  /ip dns cache flush",
