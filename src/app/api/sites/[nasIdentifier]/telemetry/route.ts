@@ -8,16 +8,30 @@ type TelemetryClient = {
   bytesOut?: number;
   signalDbm?: number | null;
   distanceMeters?: number | null;
+  band?: "2.4G" | "5G" | null;
 };
 
-function estimateDistanceMeters(signalDbm: number | null, rawDistance: number | null): number | null {
+function estimateDistanceMeters(
+  signalDbm: number | null,
+  rawDistance: number | null,
+  band: "2.4G" | "5G" | null,
+  prevDistance: number | null,
+): number | null {
   if (rawDistance !== null && Number.isFinite(rawDistance) && rawDistance > 0) {
     return Math.round(rawDistance);
   }
-  if (signalDbm === null || !Number.isFinite(signalDbm)) return null;
-  const exp = (-40 - signalDbm) / 27;
-  const meters = Math.round(Math.pow(10, exp));
-  return Math.max(1, Math.min(meters, 500));
+  if (signalDbm === null || !Number.isFinite(signalDbm)) return prevDistance;
+
+  // Reference RSSI at ~1m indoor & path-loss exponent (n) per band
+  const refAt1m = band === "5G" ? -43 : -39;
+  const pathLossN = band === "5G" ? 2.85 : 2.55;
+  const rawMeters = Math.pow(10, (refAt1m - signalDbm) / (10 * pathLossN));
+  const clamped = Math.max(1, Math.min(Math.round(rawMeters), 250));
+
+  if (prevDistance !== null && Number.isFinite(prevDistance) && prevDistance > 0) {
+    return Math.round(clamped * 0.65 + prevDistance * 0.35);
+  }
+  return clamped;
 }
 
 export async function POST(
@@ -60,15 +74,19 @@ export async function POST(
       typeof item.signalDbm === "number" && Number.isFinite(item.signalDbm)
         ? Math.round(item.signalDbm)
         : null;
-    const distanceMeters = estimateDistanceMeters(
-      signalDbm,
-      typeof item.distanceMeters === "number" ? item.distanceMeters : null,
-    );
+    const band = item.band === "2.4G" || item.band === "5G" ? item.band : null;
 
     const existing = await prisma.deviceSession.findUnique({
       where: { siteId_macAddress: { siteId: site.id, macAddress: mac } },
-      select: { lastBytesIn: true, lastBytesOut: true, lastSeenAt: true },
+      select: { lastBytesIn: true, lastBytesOut: true, lastSeenAt: true, distanceMeters: true },
     });
+
+    const distanceMeters = estimateDistanceMeters(
+      signalDbm,
+      typeof item.distanceMeters === "number" ? item.distanceMeters : null,
+      band,
+      existing?.distanceMeters ?? null,
+    );
 
     let downloadBps = 0;
     let uploadBps = 0;
@@ -87,7 +105,7 @@ export async function POST(
       create: {
         macAddress: mac,
         ipAddress: (item.ip ?? "0.0.0.0").trim() || "0.0.0.0",
-        deviceModel: "Hotspot client",
+        deviceModel: band ? "Hotspot client (" + band + ")" : "Hotspot client",
         osName: "Unknown",
         siteId: site.id,
         organizationId: site.organizationId,
@@ -102,6 +120,7 @@ export async function POST(
       },
       update: {
         ...(item.ip ? { ipAddress: item.ip.trim() } : {}),
+        ...(band ? { deviceModel: "Hotspot client (" + band + ")" } : {}),
         downloadBps,
         uploadBps,
         lastBytesIn: bytesIn,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, ArrowDown, ArrowUp, MapPin, Wifi } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, HardDrive, MapPin, Wifi } from "lucide-react";
 
 export type LiveDeviceItem = {
   id: string;
@@ -14,6 +14,8 @@ export type LiveDeviceItem = {
   online: boolean;
   downloadBps: number;
   uploadBps: number;
+  lastBytesIn?: number | string;
+  lastBytesOut?: number | string;
   signalDbm: number | null;
   distanceMeters: number | null;
   lastSeenAt: string;
@@ -25,11 +27,29 @@ function formatSpeed(bps: number): string {
   return (bps / 1000000).toFixed(2) + " Mbps";
 }
 
+function formatBytes(raw?: number | string): string {
+  const n = Number(raw ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return "0 MB";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
+  if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
+  return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+}
+
+function signalQuality(dbm: number | null): string {
+  if (dbm === null) return "";
+  if (dbm >= -55) return "Karibu";
+  if (dbm >= -67) return "Wastani";
+  if (dbm >= -75) return "Mbali";
+  return "Dhaifu";
+}
+
 function formatDistance(meters: number | null, signalDbm: number | null): string {
   if (meters === null && signalDbm === null) return "?";
   const distText = meters !== null ? "~" + meters + "m" : "";
   const sigText = signalDbm !== null ? signalDbm + " dBm" : "";
-  return [distText, sigText].filter(Boolean).join(" ? ");
+  const qual = signalQuality(signalDbm);
+  const right = [sigText, qual].filter(Boolean).join(" ? ");
+  return [distText, right].filter(Boolean).join(" ? ");
 }
 
 export function LiveAnalyticsPanel({
@@ -52,7 +72,7 @@ export function LiveAnalyticsPanel({
           setItems(data.items);
         }
       } catch {
-        // ignore transient errors
+        // ignore transient network errors
       }
     };
     const timer = setInterval(poll, 10000);
@@ -62,7 +82,11 @@ export function LiveAnalyticsPanel({
     };
   }, []);
 
-  const visible = compact ? items.filter((i) => i.online).slice(0, 8) : items;
+  const onlineItems = items.filter((i) => i.online);
+  const activeStreamingCount = onlineItems.filter((i) => i.downloadBps + i.uploadBps >= 5000).length;
+  const totalDownBps = onlineItems.reduce((acc, i) => acc + (i.downloadBps || 0), 0);
+  const totalUpBps = onlineItems.reduce((acc, i) => acc + (i.uploadBps || 0), 0);
+  const visible = compact ? onlineItems.slice(0, 8) : items;
 
   if (visible.length === 0) {
     return (
@@ -74,6 +98,27 @@ export function LiveAnalyticsPanel({
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="panel p-3 sm:p-4">
+          <p className="text-xs text-[#3e524c]">Wanatumia Sasa</p>
+          <p className="mt-1 font-mono text-lg font-bold text-[#10231f] sm:text-xl">
+            {activeStreamingCount} / {onlineItems.length}
+          </p>
+        </div>
+        <div className="panel p-3 sm:p-4">
+          <p className="text-xs text-[#3e524c]">Jumla Download</p>
+          <p className="mt-1 font-mono text-lg font-bold text-[#0f6e56] sm:text-xl">
+            ? {formatSpeed(totalDownBps)}
+          </p>
+        </div>
+        <div className="panel p-3 sm:p-4">
+          <p className="text-xs text-[#3e524c]">Jumla Upload</p>
+          <p className="mt-1 font-mono text-lg font-bold text-amber-700 sm:text-xl">
+            ? {formatSpeed(totalUpBps)}
+          </p>
+        </div>
+      </div>
+
       <div className="grid gap-3 md:hidden">
         {visible.map((d) => {
           const isUsing = d.online && d.downloadBps + d.uploadBps >= 5000;
@@ -82,6 +127,7 @@ export function LiveAnalyticsPanel({
             : isUsing
               ? "bg-[#e7f5ef] text-[#0f6e56]"
               : "bg-amber-100 text-amber-800";
+          const totalBytes = Number(d.lastBytesIn ?? 0) + Number(d.lastBytesOut ?? 0);
           return (
             <article key={d.id} className="panel p-4">
               <div className="flex items-start justify-between gap-2">
@@ -90,7 +136,7 @@ export function LiveAnalyticsPanel({
                     {d.voucherCode ?? d.deviceModel}
                   </p>
                   <p className="truncate font-mono text-xs text-[#3e524c]">
-                    {d.macAddress} ? {d.siteName}
+                    {d.deviceModel} ? {d.siteName}
                   </p>
                 </div>
                 <span className={"inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold " + badgeClass}>
@@ -124,6 +170,12 @@ export function LiveAnalyticsPanel({
                   </p>
                 </div>
               </div>
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#10231f]/8 pt-2 text-[11px] text-[#3e524c]">
+                <span className="font-mono">{d.macAddress}</span>
+                <span className="inline-flex items-center gap-1 font-mono">
+                  <HardDrive className="size-3" /> {formatBytes(totalBytes)}
+                </span>
+              </div>
             </article>
           );
         })}
@@ -134,10 +186,11 @@ export function LiveAnalyticsPanel({
           <thead className="bg-[#f7f4ee] text-[#3e524c]">
             <tr>
               <th className="px-4 py-3 font-medium">Hali</th>
-              <th className="px-4 py-3 font-medium">Vocha / Kifaa</th>
+              <th className="px-4 py-3 font-medium">Vocha / Bendi</th>
               <th className="px-4 py-3 font-medium">Download</th>
               <th className="px-4 py-3 font-medium">Upload</th>
-              <th className="px-4 py-3 font-medium">Umbali (Signal)</th>
+              <th className="px-4 py-3 font-medium">Umbali & Mawimbi</th>
+              <th className="px-4 py-3 font-medium">Data Used</th>
               <th className="px-4 py-3 font-medium">IP / MAC</th>
               <th className="px-4 py-3 font-medium">Site</th>
             </tr>
@@ -150,6 +203,7 @@ export function LiveAnalyticsPanel({
                 : isUsing
                   ? "bg-[#e7f5ef] text-[#0f6e56]"
                   : "bg-amber-100 text-amber-800";
+              const totalBytes = Number(d.lastBytesIn ?? 0) + Number(d.lastBytesOut ?? 0);
               return (
                 <tr key={d.id} className="border-t border-[#10231f]/8">
                   <td className="px-4 py-3">
@@ -170,6 +224,9 @@ export function LiveAnalyticsPanel({
                   </td>
                   <td className="px-4 py-3 font-mono text-xs font-medium text-[#10231f]">
                     {formatDistance(d.distanceMeters, d.signalDbm)}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-[#10231f]">
+                    {formatBytes(totalBytes)}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-[#3e524c]">
                     <div>{d.ipAddress}</div>
