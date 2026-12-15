@@ -32,8 +32,8 @@ export function radiusServerAddress() {
 }
 
 export function portalBaseUrl() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "").replace("://bandospot.net", "://www.bandospot.net");
-  return configured || "https://www.bandospot.net";
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || "https://www.bandospot.net").trim().replace(/\/+$/, "");
+  return raw.replace("://bandospot.net", "://www.bandospot.net");
 }
 
 function rosQuote(value: string) {
@@ -85,7 +85,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "    }",
     "  }",
     "",
-    "  # 2. WI-FI SSIDs (Open Wi-Fi - RouterOS v6 & v7 Safe)",
+    "  # 2. WI-FI SSIDs (Open Wi-Fi - RouterOS v6)",
     "  :do {",
     '    /interface wireless security-profiles set [find default=yes] mode=none authentication-types=""',
     "    :foreach w in=[/interface wireless find] do={",
@@ -96,9 +96,6 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "        /interface wireless set $w mode=ap-bridge ssid=$ssid24 security-profile=default disabled=no",
     "      }",
     "    }",
-    "  } on-error={}",
-    "  :do {",
-    '    [:parse ":foreach w in=[/interface wifi find] do={ :local wname [/interface wifi get \\$w name]; :if (\\$wname = \\"wifi2\\" || [:find \\$wname \\"5\\"] != nil) do={ /interface wifi set \\$w configuration.mode=ap configuration.ssid=\\"$ssid5\\" security.authentication-types=\\"\\" disabled=no } else={ /interface wifi set \\$w configuration.mode=ap configuration.ssid=\\"$ssid24\\" security.authentication-types=\\"\\" disabled=no } }"]',
     "  } on-error={}",
     "",
     "  # 3. DETECT BRIDGE & ATTACH WI-FI",
@@ -116,9 +113,6 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     "        /interface bridge port add bridge=$targetBridge interface=$wname",
     "      }",
     "    }",
-    "  } on-error={}",
-    "  :do {",
-    '    [:parse ":foreach w in=[/interface wifi find] do={ :local wname [/interface wifi get \\$w name]; :if ([:len [/interface bridge port find where interface=\\$wname]] = 0) do={ /interface bridge port add bridge=\\"$targetBridge\\" interface=\\$wname } }"]',
     "  } on-error={}",
     "",
     "  # 4. GATEWAY IP & DHCP POOL",
@@ -156,11 +150,11 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     '    /ip firewall nat add chain=dstnat protocol=tcp dst-port=53 action=redirect to-ports=53 comment="BandoSpot DNS Redirect"',
     "  }",
     "",
-    "  # 6. RADIUS CLIENT (Compatible across RouterOS v6 & v7)",
+    "  # 6. RADIUS CLIENT (RouterOS v6 & v7 Safe)",
     ...removeByComment("/radius", `BandoSpot ${site.nasIdentifier}`),
     `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s comment=${radiusComment}`,
     "  :do {",
-    `    [:parse "/radius set [find] require-message-auth=no"]`,
+    '    [:parse "/radius set [find] require-message-auth=no"]',
     "  } on-error={}",
     "",
     "  # 7. HOTSPOT PROFILE & SERVER",
