@@ -331,7 +331,7 @@ export function PortalScreen({
 
 async function waitForPayment(paymentId: string, clientToken: string, copy: Messages["portal"]) {
   for (let attempt = 0; attempt < 80; attempt += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await new Promise((resolve) => setTimeout(resolve, attempt < 10 ? 1500 : 3000));
     const response = await fetch(`/api/portal/payments/${paymentId}`, {
       headers: { "x-payment-token": clientToken },
     });

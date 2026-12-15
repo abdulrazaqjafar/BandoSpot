@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -56,7 +56,7 @@ export function BillingCheckout({ plans }: { plans: PlanCard[] }) {
         return;
       }
       setNotice(copy.payPrompt);
-      window.setTimeout(watch, 3000);
+      window.setTimeout(watch, attempts < 10 ? 1500 : 3000);
     };
 
     void watch();
