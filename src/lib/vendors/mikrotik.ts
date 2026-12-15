@@ -32,7 +32,7 @@ export function radiusServerAddress() {
 }
 
 export function portalBaseUrl() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "").replace("://bandospot.net", "://www.bandospot.net");
   return configured || "https://www.bandospot.net";
 }
 
@@ -160,7 +160,7 @@ export function buildMikrotikCliScript(site: MikrotikSiteConfig) {
     ...removeByComment("/radius", `BandoSpot ${site.nasIdentifier}`),
     `  /radius add address=${address} secret=${secret} service=hotspot authentication-port=1812 accounting-port=1813 timeout=3s comment=${radiusComment}`,
     "  :do {",
-    `    [:parse "/radius set [find where comment=${rosQuote(`BandoSpot ${site.nasIdentifier}`)}] require-message-auth=no"]`,
+    `    [:parse "/radius set [find] require-message-auth=no"]`,
     "  } on-error={}",
     "",
     "  # 7. HOTSPOT PROFILE & SERVER",
