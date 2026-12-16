@@ -274,7 +274,7 @@ export async function verifyLoginOtp(_state: AuthState, formData: FormData): Pro
   const challengeToken = String(formData.get("challengeToken") || "").trim();
   const maskedEmail = String(formData.get("maskedEmail") || "").trim();
   const code = String(formData.get("code") || "")
-    .replace(/s+/g, "")
+    .replace(/\s+/g, "")
     .trim();
 
   if (!challengeToken) {
@@ -285,7 +285,7 @@ export async function verifyLoginOtp(_state: AuthState, formData: FormData): Pro
     };
   }
 
-  if (!/^d{6}$/.test(code)) {
+  if (!/^\d{6}$/.test(code)) {
     return {
       otpRequired: true,
       challengeToken,

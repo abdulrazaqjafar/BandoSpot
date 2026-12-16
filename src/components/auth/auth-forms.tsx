@@ -209,11 +209,15 @@ export function LoginForm({ next }: { next?: string }) {
   const locale = useLocale();
   const isSw = locale === "sw";
   const t = messages(locale);
+  const router = useRouter();
   const [loginState, loginAction] = useActionState<AuthState, FormData>(login, {});
   const [otpState, otpAction] = useActionState<AuthState, FormData>(verifyLoginOtp, {});
   const [resetToPassword, setResetToPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [renderedAt, setRenderedAt] = useState(0);
+  const [otpCode, setOtpCode] = useState("");
+  const [isVerifyingOtp, startOtpTransition] = useTransition();
+  const lastSubmittedCodeRef = useRef<string>("");
 
   useEffect(() => {
     setRenderedAt(Date.now());
@@ -225,26 +229,34 @@ export function LoginForm({ next }: { next?: string }) {
     }
   }, [loginState]);
 
-  const activeOtp = !resetToPassword && Boolean(otpState.otpRequired || loginState.otpRequired);
-  const challengeToken = otpState.challengeToken || loginState.challengeToken || "";
-  const maskedEmail = otpState.maskedEmail || loginState.maskedEmail || "";
-
-  const router = useRouter();
-  const otpFormRef = useRef<HTMLFormElement | null>(null);
-  const lastSubmittedCodeRef = useRef<string>("");
-  const [otpCode, setOtpCode] = useState("");
-  const [isVerifyingOtp, startOtpTransition] = useTransition();
-
   useEffect(() => {
     setOtpCode("");
     lastSubmittedCodeRef.current = "";
-  }, [challengeToken, resetToPassword]);
+  }, [loginState.challengeToken, resetToPassword]);
 
   useEffect(() => {
     if (otpState.message || otpState.errors?.code) {
       lastSubmittedCodeRef.current = "";
     }
   }, [otpState]);
+
+  const activeOtp = !resetToPassword && Boolean(otpState.otpRequired || loginState.otpRequired);
+  const challengeToken = otpState.challengeToken || loginState.challengeToken || "";
+  const maskedEmail = otpState.maskedEmail || loginState.maskedEmail || "";
+
+  useEffect(() => {
+    if (
+      !isVerifyingOtp &&
+      activeOtp &&
+      !otpState.message &&
+      !otpState.errors?.code &&
+      otpState.otpRequired === undefined &&
+      otpState.challengeToken === undefined &&
+      lastSubmittedCodeRef.current.length === 6
+    ) {
+      router.replace("/dashboard");
+    }
+  }, [isVerifyingOtp, activeOtp, otpState, router]);
 
   const submitOtpCode = (codeValue: string) => {
     const clean = codeValue.replace(/\D/g, "").slice(0, 6);
@@ -272,20 +284,14 @@ export function LoginForm({ next }: { next?: string }) {
     }
   };
 
-  const handleOtpFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOtpSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     submitOtpCode(otpCode);
   };
 
-  useEffect(() => {
-    if (!isVerifyingOtp && activeOtp && otpState && !otpState.message && !otpState.errors?.code && otpState.challengeToken === undefined && otpState.otpRequired === undefined && lastSubmittedCodeRef.current.length === 6) {
-      router.replace("/dashboard");
-    }
-  }, [isVerifyingOtp, activeOtp, otpState, router]);
-
   if (activeOtp && challengeToken) {
     return (
-      <form ref={otpFormRef} onSubmit={handleOtpFormSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={handleOtpSubmit} noValidate className="flex flex-col gap-4">
         <input type="hidden" name="challengeToken" value={challengeToken} />
         <input type="hidden" name="maskedEmail" value={maskedEmail} />
 
