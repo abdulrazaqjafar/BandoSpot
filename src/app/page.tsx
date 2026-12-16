@@ -151,28 +151,28 @@ async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      <div className="relative w-full overflow-hidden bg-[#0b1f1a] text-white">
+      <div className="relative w-full overflow-hidden bg-[#071713] text-white">
+        {/* Background Landscape Image */}
         <div className="pointer-events-none absolute inset-0 z-0">
           <img
             src="/images/kilimanjaro-hero.jpg"
             alt="BandoSpot"
-            className="h-full w-full object-cover object-center opacity-85"
+            className="h-full w-full object-cover object-center opacity-95"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071713]/85 via-[#071713]/50 to-[#071713]/20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#071713]/45 via-transparent to-[#071713]/75" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#071713]/55 via-[#071713]/25 to-[#071713]/75 sm:bg-gradient-to-r sm:from-[#071713]/80 sm:via-[#071713]/40 sm:to-transparent" />
         </div>
 
-        <header className="relative z-20 border-b border-white/15 bg-[#071713]/50 backdrop-blur-md">
-          <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-white/20">
+        <header className="relative z-20 border-b border-white/15 bg-[#071713]/45 backdrop-blur-xs">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+            <Link href="/" className="flex shrink-0 items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-white shadow-xs ring-1 ring-white/20 sm:h-9 sm:w-9 sm:rounded-xl">
                 <img
                   src="/images/bandospot-icon.png"
                   alt="BandoSpot"
-                  className="h-7 w-7 object-contain"
+                  className="h-6 w-6 object-contain sm:h-7 sm:w-7"
                 />
               </span>
-              <span className="text-base font-extrabold tracking-tight text-white">
+              <span className="text-sm font-extrabold tracking-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] sm:text-base">
                 BandoSpot
               </span>
             </Link>
@@ -195,89 +195,88 @@ async function HomePage() {
               </a>
             </nav>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-              <LanguageSwitch locale={locale} />
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+              <div className="scale-90 sm:scale-100">
+                <LanguageSwitch locale={locale} />
+              </div>
               <Link
                 href="/login"
-                className="rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 sm:px-3.5 sm:text-sm"
+                className="rounded-lg border border-white/25 bg-[#071713]/50 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/20 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
               >
                 {isSw ? "Ingia" : "Sign in"}
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f6e56] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0b5844] sm:px-3.5 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#0f6e56] px-2.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0b5844] sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
               >
-                {isSw ? "Anza Bure" : "Start free trial"}
+                <span>{isSw ? "Anza Bure" : "Start free trial"}</span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
           </div>
         </header>
 
-        <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:py-16">
-          <div className="flex flex-col gap-5 lg:col-span-7">
-            <p className="text-xs font-bold tracking-[0.16em] text-emerald-300 uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
-              {home.eyebrow}
-            </p>
+        <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:gap-8 sm:px-6 sm:py-14 lg:grid-cols-12 lg:py-16">
+          <div className="flex flex-col gap-3.5 sm:gap-5 lg:col-span-7">
             <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-5xl sm:leading-[1.12]">
               {home.title}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-lg">
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-lg">
               {home.body}
             </p>
-            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href="/register"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-6 text-sm font-bold tracking-wide text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.65)] transition-all hover:bg-[#0b5844] active:scale-[0.99]"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0f6e56] px-5 text-sm font-bold tracking-wide text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.7)] transition-all hover:bg-[#0b5844] active:scale-[0.99] sm:h-12 sm:rounded-2xl sm:px-6"
               >
                 {isSw ? "Anza Bure" : "Start free trial"}
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex h-12 items-center justify-center rounded-2xl border border-white/25 bg-[#071713]/55 px-6 text-sm font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/15"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-white/25 bg-[#071713]/55 px-5 text-sm font-bold tracking-wide text-white backdrop-blur-xs transition-all hover:bg-white/15 sm:h-12 sm:rounded-2xl sm:px-6"
               >
                 {isSw ? "Ingia Kwenye Akaunti" : "Sign in"}
               </Link>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/15 bg-[#071713]/75 p-6 text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur-md lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div className="rounded-2xl border border-white/15 bg-[#071713]/70 p-4 text-white shadow-[0_20px_50px_-24px_rgba(0,0,0,0.65)] backdrop-blur-xs sm:rounded-3xl sm:p-6 lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3 sm:pb-4">
               <div>
                 <p className="text-[11px] font-bold tracking-wider text-emerald-300 uppercase">
                   {isSw ? "Majaribio ya Bure" : "Free Trial"}
                 </p>
-                <p className="mt-0.5 text-base font-extrabold text-white">
+                <p className="mt-0.5 text-sm font-extrabold text-white sm:text-base">
                   {isSw ? "Siku 7 za Majaribio Kamili" : "7 Days Full Access"}
                 </p>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300">
-                <ShieldCheck className="size-5" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 sm:h-10 sm:w-10 sm:rounded-2xl">
+                <ShieldCheck className="size-4 sm:size-5" />
               </span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-200">{home.trialNote}</p>
+            <p className="mt-2.5 text-xs leading-relaxed text-slate-200 sm:mt-3">{home.trialNote}</p>
 
-            <div className="mt-4 divide-y divide-white/10 text-sm">
-              <div className="flex items-center justify-between py-3">
-                <span className="flex items-center gap-2.5 font-medium text-slate-100">
+            <div className="mt-3 divide-y divide-white/10 text-xs sm:mt-4 sm:text-sm">
+              <div className="flex items-center justify-between py-2.5 sm:py-3">
+                <span className="flex items-center gap-2 font-medium text-slate-100 sm:gap-2.5">
                   <Smartphone className="size-4 text-emerald-300" /> Mobile Money Auto-Login
                 </span>
-                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 sm:text-xs">
                   Ready
                 </span>
               </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="flex items-center gap-2.5 font-medium text-slate-100">
+              <div className="flex items-center justify-between py-2.5 sm:py-3">
+                <span className="flex items-center gap-2 font-medium text-slate-100 sm:gap-2.5">
                   <Ticket className="size-4 text-emerald-300" /> Cash Vouchers & Print
                 </span>
-                <span className="font-mono text-xs font-bold text-slate-200">A4 / Thermal</span>
+                <span className="font-mono text-[11px] font-bold text-slate-200 sm:text-xs">A4 / Thermal</span>
               </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="flex items-center gap-2.5 font-medium text-slate-100">
+              <div className="flex items-center justify-between py-2.5 sm:py-3">
+                <span className="flex items-center gap-2 font-medium text-slate-100 sm:gap-2.5">
                   <Activity className="size-4 text-emerald-300" /> Live Sessions & Telemetry
                 </span>
-                <span className="font-mono text-xs font-bold text-slate-200">MikroTik</span>
+                <span className="font-mono text-[11px] font-bold text-slate-200 sm:text-xs">MikroTik</span>
               </div>
             </div>
           </div>
