@@ -5,19 +5,23 @@ import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
-const hrefs = [
+type NavItem =
+  | { href: string; key: string; ownerOnly: boolean; customLabel?: never }
+  | { href: string; customLabel: string; ownerOnly: boolean; key?: never };
+
+const hrefs: readonly NavItem[] = [
   { href: "/dashboard", key: "overview", ownerOnly: false },
   { href: "/dashboard/sites", key: "sites", ownerOnly: false },
   { href: "/dashboard/packages", key: "packages", ownerOnly: true },
   { href: "/dashboard/cashiers", key: "cashiers", ownerOnly: true },
   { href: "/dashboard/vouchers", key: "vouchers", ownerOnly: false },
   { href: "/dashboard/devices", key: "devices", ownerOnly: false },
-  { href: "/dashboard/network-map", label: "Network map", ownerOnly: false },
+  { href: "/dashboard/network-map", customLabel: "Network map", ownerOnly: false },
   { href: "/dashboard/sales", key: "sales", ownerOnly: false },
   { href: "/dashboard/wallet", key: "wallet", ownerOnly: true },
   { href: "/dashboard/billing", key: "billing", ownerOnly: true },
   { href: "/dashboard/ai-insights", key: "insights", ownerOnly: false },
-] as const;
+];
 
 export async function Sidebar({ user }: { user: CurrentUser }) {
   const locale = await getLocale();
@@ -36,8 +40,9 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
     .filter((link) => owner || !link.ownerOnly)
     .map((link) => ({
       href: link.href,
-      label:
-        link.key === "wallet"
+      label: link.customLabel
+        ? link.customLabel
+        : link.key === "wallet"
           ? navLabels.wallet ?? (locale === "sw" ? "Pochi & Malipo" : "Wallet & Payouts")
           : navLabels[link.key],
     }));
