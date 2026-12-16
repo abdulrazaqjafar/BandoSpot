@@ -47,9 +47,11 @@ function AuthShell({
         />
 
         <Link href="/" className="relative z-10 flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-[#0f6e56] text-white ring-1 ring-emerald-300/30">
-            <Wifi className="size-4 stroke-[2.4]" />
-          </span>
+          <img
+            src="/images/bandospot-icon.png"
+            alt="BandoSpot"
+            className="h-9 w-9 rounded-xl object-contain"
+          />
           <span>BandoSpot</span>
         </Link>
 

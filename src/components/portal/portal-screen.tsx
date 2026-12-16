@@ -184,9 +184,11 @@ export function PortalScreen({
         <header className="overflow-hidden rounded-3xl border border-slate-900/10 bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
           <div className="flex items-center justify-between gap-3 bg-[#0c2d26] px-5 py-3.5 text-white sm:px-6">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-400/20 ring-1 ring-emerald-300/40">
-                <span className="h-2 w-2 rounded-full bg-emerald-300" />
-              </span>
+              <img
+                src="/images/bandospot-icon.png"
+                alt="BandoSpot"
+                className="h-6 w-6 rounded-md object-contain"
+              />
               <span className="text-xs font-bold tracking-[0.14em] text-emerald-100 uppercase">
                 BandoSpot Hotspot
               </span>

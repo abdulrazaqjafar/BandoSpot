@@ -154,9 +154,11 @@ async function HomePage() {
       <header className="sticky top-0 z-30 border-b border-slate-900/8 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0f6e56] text-white shadow-xs">
-              <Wifi className="size-4" />
-            </span>
+            <img
+              src="/images/bandospot-icon.png"
+              alt="BandoSpot"
+              className="h-9 w-9 rounded-xl object-contain"
+            />
             <span className="text-base font-extrabold tracking-tight text-slate-900">
               BandoSpot
             </span>
