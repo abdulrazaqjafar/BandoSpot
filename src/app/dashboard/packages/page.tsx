@@ -1,15 +1,14 @@
 import { Suspense } from "react";
-import { PageLoading } from "@/components/ui/page-loading";
 import Link from "next/link";
+import { PageLoading } from "@/components/ui/page-loading";
 import {
-  CustomPackageForm,
-  DeletePackageButton,
-  PresetPackageForm,
-} from "@/components/packages/package-forms";
+  PackagesCatalogView,
+  type PackageTableItem,
+} from "@/components/packages/packages-catalog-view";
 import { accessDeniedMessage } from "@/lib/access";
 import { requireOwner } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
-import { formatDuration, formatTzs } from "@/lib/packages";
+import { formatDuration } from "@/lib/packages";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
 
@@ -31,13 +30,22 @@ async function PackagesPanel() {
     }),
   ]);
 
-  return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{t.packagesTitle}</h1>
-        <p className="mt-1 text-sm text-[#243833]">{t.packagesBody}</p>
-      </div>
+  const items: PackageTableItem[] = packages.map((pkg) => ({
+    id: pkg.id,
+    name: pkg.name,
+    siteId: pkg.siteId,
+    siteName: pkg.site.name,
+    priceTzs: pkg.priceTzs,
+    durationMins: pkg.durationMins,
+    durationLabel: formatDuration(pkg.durationMins, locale),
+    uploadSpeed: pkg.uploadSpeed,
+    downloadSpeed: pkg.downloadSpeed,
+    maxDevices: pkg.maxDevices,
+    vouchersCount: pkg._count.vouchers,
+  }));
 
+  return (
+    <div className="flex flex-col gap-6">
       {denied ? (
         <p className="rounded-xl bg-[#f8e8e8] px-4 py-3 text-sm text-[#9b2c2c]">{denied}</p>
       ) : null}
@@ -50,72 +58,19 @@ async function PackagesPanel() {
           </Link>
         </p>
       ) : (
-        <>
-          <section className="panel p-5">
-            <h2 className="text-lg font-semibold text-[#10231f]">{t.bundles}</h2>
-            <p className="mt-1 mb-4 text-sm text-[#243833]">
-              {sites.length === 1 ? t.oneSiteBundle(sites[0].name) : t.chooseSiteBundle}
-            </p>
-            <PresetPackageForm sites={sites} disabled={Boolean(denied)} />
-          </section>
-
-          <section className="panel p-5">
-            <h2 className="mb-4 text-lg font-semibold text-[#10231f]">{t.customPackage}</h2>
-            <CustomPackageForm sites={sites} disabled={Boolean(denied)} />
-          </section>
-        </>
+        <PackagesCatalogView
+          sites={sites}
+          packages={items}
+          disabled={Boolean(denied)}
+          copy={{
+            bundles: t.bundles,
+            customPackage: t.customPackage,
+            noPackages: t.noPackages,
+            printedKeep: t.printedKeep,
+            sitePrompt: sites.length === 1 ? t.oneSiteBundle(sites[0].name) : t.chooseSiteBundle,
+          }}
+        />
       )}
-
-      <section className="flex flex-col gap-3">
-        {packages.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#10231f]/20 bg-white px-5 py-8 text-sm text-[#243833]">
-            {t.noPackages}
-          </p>
-        ) : (
-          packages.map((internetPackage) => (
-            <article key={internetPackage.id} className="panel p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-[#10231f]">{internetPackage.name}</h2>
-                  <p className="text-sm text-[#243833]">{internetPackage.site.name}</p>
-                </div>
-                <p className="text-base font-semibold text-[#0f6e56]">{formatTzs(internetPackage.priceTzs)}</p>
-              </div>
-              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-[#3e524c]">{t.duration}</dt>
-                  <dd>{formatDuration(internetPackage.durationMins, locale)}</dd>
-                </div>
-                <div>
-                  <dt className="text-[#3e524c]">{t.speed}</dt>
-                  <dd>
-                    {internetPackage.uploadSpeed} {t.up} · {internetPackage.downloadSpeed} {t.down}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[#3e524c]">{t.maxDevices}</dt>
-                  <dd>{internetPackage.maxDevices}</dd>
-                </div>
-                <div>
-                  <dt className="text-[#3e524c]">{t.vouchers}</dt>
-                  <dd>{internetPackage._count.vouchers}</dd>
-                </div>
-              </dl>
-              <div className="mt-4">
-                <DeletePackageButton
-                  packageId={internetPackage.id}
-                  disabled={Boolean(denied) || internetPackage._count.vouchers > 0}
-                />
-                {internetPackage._count.vouchers > 0 ? (
-                  <p className="mt-2 text-xs text-[#3e524c]">
-                    {t.printedKeep}
-                  </p>
-                ) : null}
-              </div>
-            </article>
-          ))
-        )}
-      </section>
     </div>
   );
 }

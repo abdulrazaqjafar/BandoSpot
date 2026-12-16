@@ -119,3 +119,41 @@ export async function deletePackage(
   refreshPackages();
   return { ok: true, message: copy.packageDeleted(internetPackage.name) };
 }
+
+
+export async function updatePackage(formData: FormData): Promise<void> {
+  const user = await requireOwner();
+  const locale = await getLocale();
+  const denied = accessDeniedMessage(user.access, locale);
+  if (denied) return;
+
+  const packageId = String(formData.get("packageId") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const priceTzs = Number(formData.get("priceTzs") ?? 0);
+  const durationMins = Number(formData.get("durationMins") ?? 0);
+  const uploadSpeed = String(formData.get("uploadSpeed") ?? "").trim();
+  const downloadSpeed = String(formData.get("downloadSpeed") ?? "").trim();
+
+  if (!packageId || name.length < 2 || !Number.isFinite(priceTzs) || priceTzs < 0 || !Number.isFinite(durationMins) || durationMins < 1) {
+    return;
+  }
+
+  const existing = await prisma.package.findFirst({
+    where: { id: packageId, organizationId: user.organizationId },
+    select: { id: true },
+  });
+  if (!existing) return;
+
+  await prisma.package.update({
+    where: { id: existing.id },
+    data: {
+      name,
+      priceTzs: Math.round(priceTzs),
+      durationMins: Math.round(durationMins),
+      ...(uploadSpeed ? { uploadSpeed } : {}),
+      ...(downloadSpeed ? { downloadSpeed } : {}),
+    },
+  });
+
+  refreshPackages();
+}
