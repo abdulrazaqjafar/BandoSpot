@@ -154,8 +154,8 @@ export function SidebarNav({
       {/* Mobile Top Bar (< md) */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/10 bg-[#10231f] px-4 py-3 text-[#f4f1ea] print:hidden md:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#e8a317]/15">
-            <Wifi className="size-4 text-[#e8a317]" />
+          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-white/15">
+            <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-6 object-contain" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-tight">BandoSpot</p>
@@ -190,9 +190,11 @@ export function SidebarNav({
           <div className="relative z-10 flex h-full w-[82%] max-w-xs flex-col overflow-y-auto bg-[#10231f] text-[#f4f1ea] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-base font-semibold">
-                  <Wifi className="size-4 text-[#e8a317]" />
-                  BandoSpot
+                <p className="flex items-center gap-2.5 text-base font-semibold">
+                  <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-white/15">
+                    <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-5 object-contain" />
+                  </span>
+                  <span>BandoSpot</span>
                 </p>
                 <p className="mt-1 truncate text-xs text-white/75">{organizationName}</p>
               </div>
@@ -221,11 +223,11 @@ export function SidebarNav({
       {/* Desktop Sticky Sidebar (>= md) */}
       <aside className="hidden w-64 shrink-0 flex-col bg-[#10231f] text-[#f4f1ea] print:hidden md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
         <div className="border-b border-white/10 px-5 py-5">
-          <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8a317]/15">
-              <Wifi className="size-4 text-[#e8a317]" />
+          <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+            <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-white/15">
+              <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-6 object-contain" />
             </span>
-            BandoSpot
+            <span>BandoSpot</span>
           </p>
           <p className="mt-3 truncate text-sm text-white/80">{organizationName}</p>
         </div>
