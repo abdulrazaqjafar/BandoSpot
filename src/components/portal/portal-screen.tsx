@@ -22,6 +22,8 @@ type RouterHints = {
   chapChallenge: string;
 };
 
+const SEP = " \u00B7 ";
+
 export function PortalScreen({
   siteId,
   siteName,
@@ -52,7 +54,7 @@ export function PortalScreen({
   const [savedRouter, setSavedRouter] = useState<RouterHints>(router);
 
   useEffect(() => {
-    const key = `bandospot_router_${siteId}`;
+    const key = "bandospot_router_" + siteId;
     if (router.linkLogin || router.mac) {
       const merged: RouterHints = {
         mac: router.mac || "",
@@ -107,7 +109,7 @@ export function PortalScreen({
     setMessage("");
     setPending(true);
     try {
-      const response = await fetch(`/api/portal/${siteId}/payments`, {
+      const response = await fetch("/api/portal/" + siteId + "/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ packageId, phone, ...savedRouter }),
@@ -146,7 +148,7 @@ export function PortalScreen({
     setMessage("");
     setPending(true);
     try {
-      const response = await fetch(`/api/portal/${siteId}/voucher`, {
+      const response = await fetch("/api/portal/" + siteId + "/voucher", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code, ...savedRouter }),
@@ -172,33 +174,50 @@ export function PortalScreen({
     }
   }
 
-  const deviceLabel = [deviceModel, osName].filter(Boolean).join(" â€¢ ");
+  const selectedPkg = packages.find((p) => p.id === packageId) ?? packages[0] ?? null;
+  const deviceLabel = [deviceModel, osName].filter(Boolean).join(SEP);
 
   return (
-    <div className="min-h-dvh w-full bg-[#f4f1ea] px-3 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-center sm:px-6 sm:py-10">
-      <main className="mx-auto flex w-full max-w-md flex-col gap-4 sm:max-w-lg sm:gap-5">
-        <header className="panel px-4 py-4 sm:px-6 sm:py-5">
-          <div className="flex items-center justify-between gap-3">
+    <div className="min-h-dvh w-full bg-[radial-gradient(circle_at_top,#e3f2ec_0%,#f4f1ea_55%,#ece7dc_100%)] px-3 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:flex sm:items-center sm:justify-center sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-md flex-col gap-3.5 sm:max-w-lg sm:gap-4">
+        {/* Brand & Site Hero Card */}
+        <header className="panel overflow-hidden border border-[#10231f]/12 bg-white shadow-[0_12px_32px_-12px_rgba(16,35,31,0.14)]">
+          <div className="flex items-center justify-between gap-3 border-b border-[#10231f]/8 bg-[#0f6e56] px-4 py-3 text-white sm:px-6">
             <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#0f6e56]" />
-              <p className="text-sm font-bold tracking-tight text-[#0f6e56]">BandoSpot</p>
+              <span className="inline-block h-2 w-2 rounded-full bg-[#86efac]" />
+              <span className="text-xs font-bold uppercase tracking-widest">BandoSpot Wi-Fi</span>
             </div>
             <LanguageSwitch locale={locale} />
           </div>
-          <h1 className="mt-3 break-words text-xl font-bold tracking-tight text-[#10231f] sm:text-2xl">
-            {siteName}
-          </h1>
-          {deviceLabel ? (
-            <p className="mt-1 truncate text-xs text-[#3e524c] sm:text-sm">{deviceLabel}</p>
-          ) : null}
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h1 className="break-words text-xl font-bold tracking-tight text-[#10231f] sm:text-2xl">
+                  {siteName}
+                </h1>
+                {deviceLabel ? (
+                  <p className="mt-1 truncate text-xs font-medium text-[#3e524c] sm:text-sm">
+                    {deviceLabel}
+                  </p>
+                ) : null}
+              </div>
+              <span className="shrink-0 rounded-full bg-[#e7f5ef] px-2.5 py-1 text-[11px] font-semibold text-[#0c5a47]">
+                Online
+              </span>
+            </div>
+          </div>
         </header>
 
-        <div className="panel grid grid-cols-2 gap-1 p-1.5" role="tablist">
+        {/* Segmented Mode Switcher */}
+        <div
+          className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#10231f]/10 bg-white/90 p-1.5 shadow-sm"
+          role="tablist"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={tab === "buy"}
-            className={`min-h-[44px] rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
               tab === "buy"
                 ? "bg-[#0f6e56] text-white shadow-sm"
                 : "text-[#10231f] hover:bg-[#10231f]/5"
@@ -214,7 +233,7 @@ export function PortalScreen({
             type="button"
             role="tab"
             aria-selected={tab === "voucher"}
-            className={`min-h-[44px] rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
               tab === "voucher"
                 ? "bg-[#0f6e56] text-white shadow-sm"
                 : "text-[#10231f] hover:bg-[#10231f]/5"
@@ -229,7 +248,10 @@ export function PortalScreen({
         </div>
 
         {tab === "buy" ? (
-          <form onSubmit={buy} className="panel flex flex-col gap-4 p-4 sm:p-6">
+          <form
+            onSubmit={buy}
+            className="panel flex flex-col gap-4 border border-[#10231f]/12 bg-white p-4 shadow-[0_12px_32px_-12px_rgba(16,35,31,0.12)] sm:p-6"
+          >
             {packages.length === 0 ? (
               <p className="rounded-xl bg-[#10231f]/5 px-4 py-3 text-sm text-[#243833]">
                 {copy.noPackages}
@@ -245,24 +267,24 @@ export function PortalScreen({
                   return (
                     <label
                       key={item.id}
-                      className={`flex min-h-[60px] cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-all active:scale-[0.99] ${
+                      className={`flex min-h-[64px] cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all active:scale-[0.99] ${
                         selected
-                          ? "border-[#0f6e56] bg-[#e7f5ef] ring-1 ring-[#0f6e56]"
-                          : "border-[#10231f]/12 bg-white/70 hover:border-[#0f6e56]/40"
+                          ? "border-[#0f6e56] bg-[#e7f5ef] shadow-xs ring-1 ring-[#0f6e56]"
+                          : "border-[#10231f]/12 bg-[#faf9f6] hover:border-[#0f6e56]/45 hover:bg-white"
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                            selected ? "border-[#0f6e56]" : "border-[#10231f]/30"
+                            selected ? "border-[#0f6e56] bg-[#0f6e56]" : "border-[#10231f]/30 bg-white"
                           }`}
                         >
                           {selected ? (
-                            <span className="h-2 w-2 rounded-full bg-[#0f6e56]" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-white" />
                           ) : null}
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-[#10231f]">
+                          <span className="block truncate text-sm font-bold text-[#10231f]">
                             {item.name}
                           </span>
                           <span className="block text-xs text-[#3e524c]">
@@ -270,7 +292,7 @@ export function PortalScreen({
                           </span>
                         </span>
                       </span>
-                      <span className="shrink-0 text-sm font-bold tabular-nums text-[#0f6e56]">
+                      <span className="shrink-0 rounded-lg bg-white/90 px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-[#0f6e56] ring-1 ring-[#10231f]/10">
                         {formatTzs(item.priceTzs)}
                       </span>
                       <input
@@ -287,7 +309,7 @@ export function PortalScreen({
               </div>
             )}
 
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-[#10231f]">
+            <label className="flex flex-col gap-1.5 text-sm font-semibold text-[#10231f]">
               <span>{copy.phone}</span>
               <input
                 value={phone}
@@ -295,7 +317,7 @@ export function PortalScreen({
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="0712345678"
-                className="h-12 w-full rounded-xl border border-[#10231f]/15 bg-white px-3.5 text-base tabular-nums text-[#10231f] outline-none transition-colors focus:border-[#0f6e56] focus:ring-2 focus:ring-[#0f6e56]/20"
+                className="h-12 w-full rounded-xl border border-[#10231f]/15 bg-[#faf9f6] px-3.5 text-base font-medium tabular-nums text-[#10231f] outline-none transition-all focus:border-[#0f6e56] focus:bg-white focus:ring-2 focus:ring-[#0f6e56]/20"
                 required
               />
             </label>
@@ -303,21 +325,26 @@ export function PortalScreen({
             <button
               type="submit"
               disabled={pending || packages.length === 0}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0f6e56] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0c5945] active:scale-[0.99] disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#0c5945] active:scale-[0.99] disabled:opacity-50"
             >
               {pending ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                   <span>{copy.waitingPay}</span>
                 </>
+              ) : selectedPkg ? (
+                copy.pay + " \u00B7 " + formatTzs(selectedPkg.priceTzs)
               ) : (
                 copy.pay
               )}
             </button>
           </form>
         ) : (
-          <form onSubmit={redeem} className="panel flex flex-col gap-4 p-4 sm:p-6">
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-[#10231f]">
+          <form
+            onSubmit={redeem}
+            className="panel flex flex-col gap-4 border border-[#10231f]/12 bg-white p-4 shadow-[0_12px_32px_-12px_rgba(16,35,31,0.12)] sm:p-6"
+          >
+            <label className="flex flex-col gap-1.5 text-sm font-semibold text-[#10231f]">
               <span>{copy.voucherCode}</span>
               <input
                 value={code}
@@ -327,14 +354,14 @@ export function PortalScreen({
                 spellCheck={false}
                 maxLength={6}
                 placeholder="AB23CD"
-                className="h-14 w-full rounded-xl border border-[#10231f]/15 bg-white px-3 text-center font-mono text-2xl font-bold tracking-[0.25em] text-[#10231f] outline-none transition-colors focus:border-[#0f6e56] focus:ring-2 focus:ring-[#0f6e56]/20 sm:tracking-[0.35em]"
+                className="h-14 w-full rounded-xl border border-[#10231f]/15 bg-[#faf9f6] px-3 text-center font-mono text-2xl font-extrabold tracking-[0.25em] text-[#10231f] outline-none transition-all focus:border-[#0f6e56] focus:bg-white focus:ring-2 focus:ring-[#0f6e56]/20 sm:tracking-[0.35em]"
                 required
               />
             </label>
             <button
               type="submit"
               disabled={pending}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0f6e56] px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0c5945] active:scale-[0.99] disabled:opacity-50"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#0c5945] active:scale-[0.99] disabled:opacity-50"
             >
               {pending ? (
                 <>
@@ -352,7 +379,7 @@ export function PortalScreen({
           <div
             role="status"
             aria-live="polite"
-            className={`rounded-2xl border px-4 py-3.5 text-sm leading-relaxed ${
+            className={`rounded-2xl border px-4 py-3.5 text-sm font-medium leading-relaxed ${
               messageTone === "error"
                 ? "border-red-200 bg-red-50 text-red-900"
                 : "border-[#0f6e56]/25 bg-[#e7f5ef] text-[#10231f]"
@@ -370,7 +397,12 @@ export function PortalScreen({
             {login.chapChallenge ? (
               <input type="hidden" name="chap-challenge" value={login.chapChallenge} />
             ) : null}
-            <a href={login.redirectUrl} className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[#0f6e56] px-5 text-sm font-semibold text-white shadow-sm">{copy.connectWifi}</a>
+            <a
+              href={login.redirectUrl}
+              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-sm"
+            >
+              {copy.connectWifi}
+            </a>
           </form>
         ) : null}
       </main>
@@ -381,7 +413,7 @@ export function PortalScreen({
 async function waitForPayment(paymentId: string, clientToken: string, copy: Messages["portal"]) {
   for (let attempt = 0; attempt < 80; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, attempt < 10 ? 1500 : 3000));
-    const response = await fetch(`/api/portal/payments/${paymentId}`, {
+    const response = await fetch("/api/portal/payments/" + paymentId, {
       headers: { "x-payment-token": clientToken },
     });
     const body = (await response.json()) as {
