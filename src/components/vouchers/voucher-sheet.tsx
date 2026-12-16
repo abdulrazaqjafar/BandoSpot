@@ -71,8 +71,12 @@ export function VoucherSheet({
           >
             {/* Top Brand & Site Header */}
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0f6e56] text-white">
-                <Wifi className="size-3.5" />
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-[#10231f]/10">
+                <img
+                  src="/images/bandospot-icon.png"
+                  alt={brandName}
+                  className="h-5 w-5 object-contain"
+                />
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold leading-tight text-[#10231f]">{brandName}</p>
