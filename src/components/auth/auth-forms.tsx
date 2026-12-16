@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   ArrowRight,
@@ -228,9 +228,37 @@ export function LoginForm({ next }: { next?: string }) {
   const challengeToken = otpState.challengeToken || loginState.challengeToken || "";
   const maskedEmail = otpState.maskedEmail || loginState.maskedEmail || "";
 
+  const otpFormRef = useRef<HTMLFormElement | null>(null);
+  const lastAutoSubmittedCodeRef = useRef<string>("");
+  const [otpCode, setOtpCode] = useState("");
+
+  useEffect(() => {
+    setOtpCode("");
+    lastAutoSubmittedCodeRef.current = "";
+  }, [challengeToken, resetToPassword]);
+
+  useEffect(() => {
+    if (otpState.message || otpState.errors?.code) {
+      lastAutoSubmittedCodeRef.current = "";
+    }
+  }, [otpState]);
+
+  const handleOtpChange = (rawValue: string) => {
+    const digitsOnly = rawValue.replace(/\D/g, "").slice(0, 6);
+    setOtpCode(digitsOnly);
+    if (digitsOnly.length === 6 && lastAutoSubmittedCodeRef.current !== digitsOnly) {
+      lastAutoSubmittedCodeRef.current = digitsOnly;
+      queueMicrotask(() => {
+        otpFormRef.current?.requestSubmit();
+      });
+    } else if (digitsOnly.length < 6) {
+      lastAutoSubmittedCodeRef.current = "";
+    }
+  };
+
   if (activeOtp && challengeToken) {
     return (
-      <form action={otpAction} className="flex flex-col gap-4">
+      <form ref={otpFormRef} action={otpAction} className="flex flex-col gap-4">
         <input type="hidden" name="challengeToken" value={challengeToken} />
         <input type="hidden" name="maskedEmail" value={maskedEmail} />
 
@@ -263,6 +291,8 @@ export function LoginForm({ next }: { next?: string }) {
               pattern="[0-9]{6}"
               maxLength={6}
               placeholder="000000"
+              value={otpCode}
+              onChange={(e) => handleOtpChange(e.target.value)}
               autoFocus
               className="h-12 rounded-xl border-slate-300 bg-slate-50/50 pl-10 font-mono text-lg font-extrabold tracking-[0.35em] focus:border-[#0f6e56] focus:bg-white"
               required
