@@ -220,12 +220,6 @@ async function HomePage() {
                 <span>{t.startTrial}</span>
                 <ArrowRight className="size-4" />
               </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex h-12 items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
-              >
-                <span>{t.nav.overview}</span>
-              </Link>
             </div>
           </div>
 
