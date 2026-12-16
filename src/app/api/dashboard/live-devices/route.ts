@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Role, VoucherStatus } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -15,29 +15,69 @@ export async function GET() {
     take: 100,
     include: {
       site: { select: { name: true } },
-      voucher: { select: { code: true, expiresAt: true } },
+      voucher: {
+        select: {
+          code: true,
+          activatedAt: true,
+          expiresAt: true,
+          package: { select: { name: true, durationMins: true } },
+        },
+      },
     },
   });
 
   const now = Date.now();
-  const items = sessions.map((s) => ({
-    id: s.id,
-    macAddress: s.macAddress,
-    ipAddress: s.ipAddress,
-    deviceModel: s.deviceModel,
-    osName: s.osName,
-    siteName: s.site.name,
-    voucherCode: s.voucher?.code ?? null,
-    expiresAt: s.voucher?.expiresAt ? s.voucher.expiresAt.toISOString() : null,
-    online: s.isOnline && now - s.lastSeenAt.getTime() < ONLINE_MS,
-    downloadBps: s.downloadBps,
-    uploadBps: s.uploadBps,
-    lastBytesIn: s.lastBytesIn.toString(),
-    lastBytesOut: s.lastBytesOut.toString(),
-    signalDbm: s.signalDbm,
-    distanceMeters: s.distanceMeters,
-    lastSeenAt: s.lastSeenAt.toISOString(),
-  }));
+  const items = await Promise.all(
+    sessions.map(async (s) => {
+      let voucher = s.voucher;
+      if (!voucher) {
+        const activeVoucher = await prisma.voucher.findFirst({
+          where: {
+            siteId: s.siteId,
+            status: VoucherStatus.ACTIVE,
+            deviceSessions: { some: { macAddress: s.macAddress } },
+          },
+          orderBy: { activatedAt: "desc" },
+          select: {
+            code: true,
+            activatedAt: true,
+            expiresAt: true,
+            package: { select: { name: true, durationMins: true } },
+          },
+        });
+        if (activeVoucher) voucher = activeVoucher;
+      }
+
+      let computedExpiresAt: string | null = null;
+      if (voucher?.expiresAt) {
+        computedExpiresAt = voucher.expiresAt.toISOString();
+      } else if (voucher?.activatedAt && voucher.package?.durationMins) {
+        computedExpiresAt = new Date(
+          voucher.activatedAt.getTime() + voucher.package.durationMins * 60 * 1000,
+        ).toISOString();
+      }
+
+      return {
+        id: s.id,
+        macAddress: s.macAddress,
+        ipAddress: s.ipAddress,
+        deviceModel: s.deviceModel,
+        osName: s.osName,
+        siteName: s.site.name,
+        voucherCode: voucher?.code ?? null,
+        packageName: voucher?.package?.name ?? null,
+        expiresAt: computedExpiresAt,
+        online: s.isOnline && now - s.lastSeenAt.getTime() < ONLINE_MS,
+        downloadBps: s.downloadBps,
+        uploadBps: s.uploadBps,
+        lastBytesIn: s.lastBytesIn.toString(),
+        lastBytesOut: s.lastBytesOut.toString(),
+        signalDbm: s.signalDbm,
+        distanceMeters: s.distanceMeters,
+        lastSeenAt: s.lastSeenAt.toISOString(),
+      };
+    }),
+  );
 
   return Response.json({ items });
 }

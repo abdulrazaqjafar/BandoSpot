@@ -11,6 +11,7 @@ export type LiveDeviceItem = {
   osName: string;
   siteName: string;
   voucherCode: string | null;
+  packageName?: string | null;
   expiresAt?: string | null;
   online: boolean;
   downloadBps: number;
@@ -21,6 +22,11 @@ export type LiveDeviceItem = {
   distanceMeters: number | null;
   lastSeenAt: string;
 };
+
+const SEP = " \u00B7 ";
+const DOWN_ARROW = "\u2193 ";
+const UP_ARROW = "\u2191 ";
+const EM_DASH = "\u2014";
 
 function formatSpeed(bps: number): string {
   if (!bps || bps < 1000) return Math.max(0, Math.round(bps)) + " bps";
@@ -37,7 +43,7 @@ function formatBytes(raw?: number | string): string {
 }
 
 function formatRemaining(expiresAt?: string | null, online?: boolean): string {
-  if (!expiresAt) return online ? "Bila kikomo" : "?";
+  if (!expiresAt) return online ? "Inasubiri muda" : EM_DASH;
   const diffMs = new Date(expiresAt).getTime() - Date.now();
   if (!Number.isFinite(diffMs) || diffMs <= 0) return "Imeisha";
   const totalMins = Math.floor(diffMs / 60000);
@@ -58,12 +64,12 @@ function signalQuality(dbm: number | null): string {
 }
 
 function formatDistance(meters: number | null, signalDbm: number | null): string {
-  if (meters === null && signalDbm === null) return "?";
+  if (meters === null && signalDbm === null) return EM_DASH;
   const distText = meters !== null ? "~" + meters + "m" : "";
   const sigText = signalDbm !== null ? signalDbm + " dBm" : "";
   const qual = signalQuality(signalDbm);
-  const right = [sigText, qual].filter(Boolean).join(" ? ");
-  return [distText, right].filter(Boolean).join(" ? ");
+  const right = [sigText, qual].filter(Boolean).join(SEP);
+  return [distText, right].filter(Boolean).join(SEP);
 }
 
 export function LiveAnalyticsPanel({
@@ -88,6 +94,7 @@ export function LiveAnalyticsPanel({
   };
 
   useEffect(() => {
+    refreshNow();
     const timer = setInterval(refreshNow, 10000);
     return () => clearInterval(timer);
   }, []);
@@ -136,13 +143,13 @@ export function LiveAnalyticsPanel({
         <div className="panel p-3 sm:p-4">
           <p className="text-xs text-[#3e524c]">Jumla Download</p>
           <p className="mt-1 font-mono text-lg font-bold text-[#0f6e56] sm:text-xl">
-            ? {formatSpeed(totalDownBps)}
+            {DOWN_ARROW}{formatSpeed(totalDownBps)}
           </p>
         </div>
         <div className="panel p-3 sm:p-4">
           <p className="text-xs text-[#3e524c]">Jumla Upload</p>
           <p className="mt-1 font-mono text-lg font-bold text-amber-700 sm:text-xl">
-            ? {formatSpeed(totalUpBps)}
+            {UP_ARROW}{formatSpeed(totalUpBps)}
           </p>
         </div>
       </div>
@@ -161,10 +168,10 @@ export function LiveAnalyticsPanel({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-[#10231f]">
-                    {d.voucherCode ?? d.deviceModel}
+                    {d.voucherCode ?? d.deviceModel}{d.packageName ? " (" + d.packageName + ")" : ""}
                   </p>
                   <p className="truncate font-mono text-xs text-[#3e524c]">
-                    {d.deviceModel} ? {d.siteName}
+                    {d.deviceModel}{SEP}{d.siteName}
                   </p>
                 </div>
                 <span className={"inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold " + badgeClass}>
@@ -256,14 +263,16 @@ export function LiveAnalyticsPanel({
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-mono font-semibold text-[#10231f]">{d.voucherCode ?? "?"}</p>
-                    <p className="text-xs text-[#3e524c]">{d.deviceModel} ? {d.siteName}</p>
+                    <p className="font-mono font-semibold text-[#10231f]">
+                      {d.voucherCode ?? EM_DASH}{d.packageName ? " (" + d.packageName + ")" : ""}
+                    </p>
+                    <p className="text-xs text-[#3e524c]">{d.deviceModel}{SEP}{d.siteName}</p>
                   </td>
                   <td className="px-4 py-3 font-mono font-semibold text-[#0f6e56]">
-                    ? {formatSpeed(d.downloadBps)}
+                    {DOWN_ARROW}{formatSpeed(d.downloadBps)}
                   </td>
                   <td className="px-4 py-3 font-mono font-semibold text-amber-700">
-                    ? {formatSpeed(d.uploadBps)}
+                    {UP_ARROW}{formatSpeed(d.uploadBps)}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-[#10231f]">
                     {formatRemaining(d.expiresAt, d.online)}
@@ -286,7 +295,7 @@ export function LiveAnalyticsPanel({
                         {revokingId === d.id ? "Inatoa..." : "Ondoa Access"}
                       </button>
                     ) : (
-                      <span className="text-xs text-[#3e524c]">?</span>
+                      <span className="text-xs text-[#3e524c]">{EM_DASH}</span>
                     )}
                   </td>
                 </tr>
