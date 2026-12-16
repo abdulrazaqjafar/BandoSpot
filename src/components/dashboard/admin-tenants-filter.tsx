@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLocale } from "@/components/locale-provider";
 
 export type AdminOrgItem = {
   id: string;
@@ -22,6 +23,8 @@ export function AdminTenantsFilter({
   organizations: AdminOrgItem[];
   onUpdateSubscription: (formData: FormData) => void | Promise<void>;
 }) {
+  const locale = useLocale();
+  const isSw = locale === "sw";
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [planFilter, setPlanFilter] = useState("ALL");
@@ -58,7 +61,7 @@ export function AdminTenantsFilter({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tafuta jina, ID, simu..."
+            placeholder={isSw ? "Tafuta jina, ID, simu..." : "Search name, ID, phone..."}
             className="h-9 rounded-lg border border-[#10231f]/20 bg-white px-3 text-xs text-[#10231f]"
           />
           <select
@@ -66,7 +69,7 @@ export function AdminTenantsFilter({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="h-9 rounded-lg border border-[#10231f]/20 bg-white px-2.5 text-xs text-[#10231f]"
           >
-            <option value="ALL">Hali Zote</option>
+            <option value="ALL">{isSw ? "Hali Zote" : "All Statuses"}</option>
             <option value="ACTIVE">ACTIVE</option>
             <option value="TRIAL">TRIAL</option>
             <option value="EXPIRED">EXPIRED</option>
@@ -77,7 +80,7 @@ export function AdminTenantsFilter({
             onChange={(e) => setPlanFilter(e.target.value)}
             className="h-9 rounded-lg border border-[#10231f]/20 bg-white px-2.5 text-xs text-[#10231f]"
           >
-            <option value="ALL">Plans Zote</option>
+            <option value="ALL">{isSw ? "Mipango Yote" : "All Plans"}</option>
             <option value="NGORONGORO">NGORONGORO</option>
             <option value="SERENGETI">SERENGETI</option>
             <option value="MIKUMI">MIKUMI</option>
@@ -91,10 +94,10 @@ export function AdminTenantsFilter({
         <table className="w-full text-left text-sm">
           <thead className="bg-[#f7f4ee] text-xs uppercase text-[#3e524c]">
             <tr>
-              <th className="px-3 py-2.5">Shirika</th>
+              <th className="px-3 py-2.5">{isSw ? "Shirika" : "Organization"}</th>
               <th className="px-3 py-2.5">Sites / Vouchers / Devices</th>
               <th className="px-3 py-2.5">Wallet</th>
-              <th className="px-3 py-2.5">Hali & Plan</th>
+              <th className="px-3 py-2.5">{isSw ? "Hali & Mpango" : "Status & Plan"}</th>
             </tr>
           </thead>
           <tbody>

@@ -29,7 +29,7 @@ export function LanguageSwitch({ locale, tone = "light" }: { locale: Locale; ton
         aria-pressed={locale === "sw"}
         className={`rounded-full px-2.5 py-1 ${locale === "sw" ? active : idle}`}
       >
-        Kiswahili
+        Swahili
       </button>
     </form>
   );

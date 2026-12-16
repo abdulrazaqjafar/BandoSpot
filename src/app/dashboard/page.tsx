@@ -16,7 +16,9 @@ const ONLINE_MS = 5 * 60 * 1000;
 
 async function OverviewPanel() {
   const user = await requireUser();
-  const t = messages(await getLocale());
+  const locale = await getLocale();
+  const isSw = locale === "sw";
+  const t = messages(locale);
   const owner = isOwner(user.role);
   const isCashier = user.role === Role.SITE_CASHIER;
   const cashierSiteId = user.assignedSiteId ?? "unassigned";
@@ -150,7 +152,7 @@ async function OverviewPanel() {
           <p className="text-xs font-semibold uppercase tracking-wider text-[#0f6e56]">
             Operations Overview \u00B7 {user.organizationName}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">Analytics</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">{isSw ? "Takwimu" : "Analytics"}</h1>
           <p className="mt-0.5 text-sm text-[#3e524c]">
             {owner
               ? "Revenue, live sessions, and voucher performance across your hotspot network."
@@ -178,7 +180,7 @@ async function OverviewPanel() {
           <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#10231f]">
             TSh {totalRevenueTzs.toLocaleString()}
           </p>
-          <p className="mt-1 text-xs text-[#3e524c]">Total revenue</p>
+          <p className="mt-1 text-xs text-[#3e524c]">{isSw ? "Jumla ya mapato" : "Total revenue"}</p>
         </div>
 
         <Link href="/dashboard/devices" className="panel group flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 sm:p-5">
@@ -192,7 +194,7 @@ async function OverviewPanel() {
             {activeSessionsNow}
           </p>
           <p className="mt-1 flex items-center justify-between text-xs text-[#3e524c]">
-            <span>Active online</span>
+            <span>{isSw ? "Waliopo hewani" : "Active online"}</span>
             <ArrowUpRight className="size-3.5 text-[#3e524c]/60 group-hover:text-[#0f6e56]" />
           </p>
         </Link>
@@ -208,7 +210,7 @@ async function OverviewPanel() {
             {soldActiveCount}
           </p>
           <p className="mt-1 flex items-center justify-between text-xs text-[#3e524c]">
-            <span>Vouchers sold</span>
+            <span>{isSw ? "Vocha zilizouzwa" : "Vouchers sold"}</span>
             <ArrowUpRight className="size-3.5 text-[#3e524c]/60 group-hover:text-[#0f6e56]" />
           </p>
         </Link>
@@ -224,7 +226,7 @@ async function OverviewPanel() {
             {unusedStockCount}
           </p>
           <p className="mt-1 flex items-center justify-between text-xs text-[#3e524c]">
-            <span>Unused stock</span>
+            <span>{isSw ? "Akiba isiyotumika" : "Unused stock"}</span>
             <ArrowUpRight className="size-3.5 text-[#3e524c]/60 group-hover:text-[#0f6e56]" />
           </p>
         </Link>
@@ -235,8 +237,8 @@ async function OverviewPanel() {
         <section className="panel p-5 lg:col-span-8">
           <div className="mb-4 flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#10231f]">Revenue trend</h2>
-              <p className="text-xs text-[#3e524c]">Daily income \u00B7 last 30 days</p>
+              <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Mwenendo wa mapato" : "Revenue trend"}</h2>
+              <p className="text-xs text-[#3e524c]">{isSw ? "Mapato ya kila siku ? siku 30 zilizopita" : "Daily income ? last 30 days"}</p>
             </div>
             <span className="font-mono text-xs font-semibold text-[#0f6e56]">
               TSh {last30Revenue.toLocaleString()} total
@@ -265,8 +267,8 @@ async function OverviewPanel() {
 
         <section className="panel flex flex-col justify-between p-5 lg:col-span-4">
           <div>
-            <h2 className="text-base font-bold text-[#10231f]">Top packages</h2>
-            <p className="text-xs text-[#3e524c]">Best sellers by revenue</p>
+            <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Vifurushi bora" : "Top packages"}</h2>
+            <p className="text-xs text-[#3e524c]">{isSw ? "Vinavyouzwa zaidi kwa mapato" : "Best sellers by revenue"}</p>
           </div>
           {topPackages.length === 0 ? (
             <div className="my-6 rounded-xl border border-dashed border-[#10231f]/15 bg-[#faf9f6] p-4 text-center text-xs text-[#3e524c]">
@@ -303,7 +305,7 @@ async function OverviewPanel() {
             <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#e7f5ef] text-[#0f6e56]">
               <Ticket className="size-4" />
             </div>
-            <h2 className="text-base font-bold text-[#10231f]">Cash vouchers</h2>
+            <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Vocha za taslimu" : "Cash vouchers"}</h2>
             <p className="mt-1 text-xs leading-relaxed text-[#3e524c]">
               Generate unused stock and print A4 / thermal cut sheets for counter sales.
             </p>
@@ -323,7 +325,7 @@ async function OverviewPanel() {
             <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#e7f5ef] text-[#0f6e56]">
               <Router className="size-4" />
             </div>
-            <h2 className="text-base font-bold text-[#10231f]">Router setup</h2>
+            <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Mipangilio ya router" : "Router setup"}</h2>
             <p className="mt-1 text-xs leading-relaxed text-[#3e524c]">
               Provision MikroTik Hotspot, walled garden, and RADIUS from one script.
             </p>

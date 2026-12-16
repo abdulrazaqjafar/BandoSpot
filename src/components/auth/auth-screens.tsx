@@ -58,7 +58,7 @@ function AuthShell({
         <div className="relative z-10 max-w-md">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-bold tracking-wider text-emerald-200 uppercase">
             <Sparkles className="size-3.5" />
-            <span>Hotspot SaaS Control Plane</span>
+            <span>{isSw ? "Jukwaa la Usimamizi wa Hotspot SaaS" : "Hotspot SaaS Control Plane"}</span>
           </div>
 
           <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white">

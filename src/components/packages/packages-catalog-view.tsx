@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
+
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { updatePackage } from "@/app/actions/packages";
@@ -40,6 +42,8 @@ export function PackagesCatalogView({
     sitePrompt: string;
   };
 }) {
+  const locale = useLocale();
+  const isSw = locale === "sw";
   const [siteFilter, setSiteFilter] = useState("ALL");
   const [showNew, setShowNew] = useState(false);
   const [editingPkg, setEditingPkg] = useState<PackageTableItem | null>(null);
@@ -57,7 +61,7 @@ export function PackagesCatalogView({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#0f6e56]">
             Catalog
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">Packages</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">{isSw ? "Vifurushi" : "Packages"}</h1>
           <p className="mt-1 text-sm text-[#3e524c]">
             Hotspot plans priced in TZS with duration and MikroTik speed limits.
           </p>
@@ -70,7 +74,7 @@ export function PackagesCatalogView({
             aria-label="Filter by site"
             className="h-10 min-w-[140px] rounded-xl border border-[#10231f]/15 bg-white px-3 text-sm text-[#10231f]"
           >
-            <option value="ALL">all</option>
+            <option value="ALL">{isSw ? "zote" : "all"}</option>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}

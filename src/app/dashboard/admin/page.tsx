@@ -3,10 +3,13 @@ import { PaymentPurpose, PaymentStatus, PayoutStatus } from "@prisma/client";
 import { isPlatformAdmin, updateOrganizationSubscription, updatePayoutStatus } from "@/app/actions/admin";
 import { AdminTenantsFilter, type AdminOrgItem } from "@/components/dashboard/admin-tenants-filter";
 import { requireUser } from "@/lib/auth";
+import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 
 export default async function PlatformAdminPage() {
   const user = await requireUser();
+  const locale = await getLocale();
+  const isSw = locale === "sw";
   if (!(await isPlatformAdmin(user.email))) {
     redirect("/dashboard");
   }
@@ -124,23 +127,23 @@ export default async function PlatformAdminPage() {
           <p className="mt-2 text-2xl font-bold text-[#10231f]">
             TZS {totalOwnersNetTzs.toLocaleString()}
           </p>
-          <p className="mt-1 text-xs text-[#10231f]/60">Pesa za wamiliki wa Wi-Fi</p>
+          <p className="mt-1 text-xs text-[#10231f]/60">{isSw ? "Pesa za wamiliki wa Wi-Fi" : "Wi-Fi owner payouts & wallets"}</p>
         </div>
       </div>
 
       {/* Maombi ya Kutoa Pesa (Payout Requests) */}
       <div className="rounded-2xl border border-[#10231f]/12 bg-white p-6">
-        <h2 className="text-lg font-semibold text-[#10231f]">Maombi ya Kutoa Pesa (Payout Requests)</h2>
+        <h2 className="text-lg font-semibold text-[#10231f]">{isSw ? "Maombi ya Kutoa Pesa (Payout Requests)" : "Payout Requests"}</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[#10231f]/10 text-xs uppercase text-[#10231f]/60">
-                <th className="py-3 pr-4">Tarehe</th>
-                <th className="py-3 pr-4">Mmiliki (Org)</th>
-                <th className="py-3 pr-4">Njia & Namba</th>
-                <th className="py-3 pr-4">Kiasi</th>
-                <th className="py-3 pr-4">Hali</th>
-                <th className="py-3 text-right">Hatua</th>
+                <th className="py-3 pr-4">{isSw ? "Tarehe" : "Date"}</th>
+                <th className="py-3 pr-4">{isSw ? "Mmiliki (Shirika)" : "Owner (Org)"}</th>
+                <th className="py-3 pr-4">{isSw ? "Njia & Namba" : "Method & Number"}</th>
+                <th className="py-3 pr-4">{isSw ? "Kiasi" : "Amount"}</th>
+                <th className="py-3 pr-4">{isSw ? "Hali" : "Status"}</th>
+                <th className="py-3 text-right">{isSw ? "Hatua" : "Action"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#10231f]/8">
@@ -169,7 +172,7 @@ export default async function PlatformAdminPage() {
                           <input
                             type="text"
                             name="reference"
-                            placeholder="Ref ya muamala"
+                            placeholder={isSw ? "Ref ya muamala" : "Transaction ref"}
                             className="h-8 w-28 rounded border border-[#10231f]/20 px-2 text-xs"
                           />
                           <button
@@ -203,15 +206,15 @@ export default async function PlatformAdminPage() {
 
       {/* Salio la Kila Mmiliki */}
       <div className="rounded-2xl border border-[#10231f]/12 bg-white p-6">
-        <h2 className="text-lg font-semibold text-[#10231f]">Salio la Kila Mmiliki (Organization Wallets)</h2>
+        <h2 className="text-lg font-semibold text-[#10231f]">{isSw ? "Salio la Kila Mmiliki (Organization Wallets)" : "Organization Wallets"}</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-[#10231f]/10 text-xs uppercase text-[#10231f]/60">
-                <th className="py-3 pr-4">Kampuni / Mmiliki</th>
+                <th className="py-3 pr-4">{isSw ? "Kampuni / Mmiliki" : "Company / Owner"}</th>
                 <th className="py-3 pr-4">Plan</th>
-                <th className="py-3 pr-4">Namba ya Malipo</th>
-                <th className="py-3 text-right">Salio la Wallet</th>
+                <th className="py-3 pr-4">{isSw ? "Namba ya Malipo" : "Payout Number"}</th>
+                <th className="py-3 text-right">{isSw ? "Salio la Wallet" : "Wallet Balance"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#10231f]/8">
@@ -254,11 +257,11 @@ export default async function PlatformAdminPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-[#f7f4ee] text-xs uppercase text-[#3e524c]">
               <tr>
-                <th className="px-3 py-2.5">Shirika / Site</th>
-                <th className="px-3 py-2.5">Lengo</th>
-                <th className="px-3 py-2.5">Kiasi</th>
-                <th className="px-3 py-2.5">Hali</th>
-                <th className="px-3 py-2.5">Tarehe</th>
+                <th className="px-3 py-2.5">{isSw ? "Shirika / Site" : "Organization / Site"}</th>
+                <th className="px-3 py-2.5">{isSw ? "Lengo" : "Purpose"}</th>
+                <th className="px-3 py-2.5">{isSw ? "Kiasi" : "Amount"}</th>
+                <th className="px-3 py-2.5">{isSw ? "Hali" : "Status"}</th>
+                <th className="px-3 py-2.5">{isSw ? "Tarehe" : "Date"}</th>
               </tr>
             </thead>
             <tbody>

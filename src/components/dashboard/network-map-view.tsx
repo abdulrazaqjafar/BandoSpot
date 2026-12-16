@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/components/locale-provider";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Activity, CreditCard, Radio, RefreshCw, Router, Users } from "lucide-react";
@@ -68,6 +70,8 @@ export function NetworkMapView({
   routers: RouterHealthRow[];
   collections: TodayCollectionRow[];
 }) {
+  const locale = useLocale();
+  const isSw = locale === "sw";
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -85,7 +89,7 @@ export function NetworkMapView({
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#0f6e56]">
             Network
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">Network map</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">{isSw ? "Ramani ya mtandao" : "Network map"}</h1>
           <p className="mt-1 text-sm text-[#3e524c]">
             Router health, live sessions, bandwidth, and today\u2019s payment collections.
           </p>
@@ -157,8 +161,8 @@ export function NetworkMapView({
         <section className="panel p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#10231f]">Live sessions</h2>
-              <p className="text-xs text-[#3e524c]">From FreeRADIUS accounting & telemetry</p>
+              <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Vikao hai" : "Live sessions"}</h2>
+              <p className="text-xs text-[#3e524c]">{isSw ? "Kutoka uhasibu wa FreeRADIUS na telemetry" : "From FreeRADIUS accounting & telemetry"}</p>
             </div>
             <Users className="size-4 text-[#0f6e56]" />
           </div>
@@ -190,8 +194,8 @@ export function NetworkMapView({
         <section className="panel p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#10231f]">Router health</h2>
-              <p className="text-xs text-[#3e524c]">MikroTik NAS status & active sessions per site</p>
+              <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Afya ya router" : "Router health"}</h2>
+              <p className="text-xs text-[#3e524c]">{isSw ? "Hali ya MikroTik NAS na vikao hai kwa kila site" : "MikroTik NAS status & active sessions per site"}</p>
             </div>
             <Router className="size-4 text-[#0f6e56]" />
           </div>
@@ -231,8 +235,8 @@ export function NetworkMapView({
       {/* Bottom Row: Payment collections today */}
       <section className="panel overflow-hidden">
         <div className="border-b border-[#10231f]/10 px-5 py-4">
-          <h2 className="text-base font-bold text-[#10231f]">Payment collections</h2>
-          <p className="text-xs text-[#3e524c]">Successful portal sales today</p>
+          <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Makusanyo ya malipo" : "Payment collections"}</h2>
+          <p className="text-xs text-[#3e524c]">{isSw ? "Mauzo yaliyofanikiwa kwenye portal leo" : "Successful portal sales today"}</p>
         </div>
 
         {collections.length === 0 ? (
@@ -242,10 +246,10 @@ export function NetworkMapView({
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#10231f]/10 bg-[#faf9f6] text-xs font-semibold uppercase text-[#3e524c]">
                 <tr>
-                  <th className="px-5 py-3">Site</th>
-                  <th className="px-4 py-3">Amount</th>
-                  <th className="px-4 py-3">Provider</th>
-                  <th className="px-5 py-3 text-right">When</th>
+                  <th className="px-5 py-3">{isSw ? "Site" : "Site"}</th>
+                  <th className="px-4 py-3">{isSw ? "Kiasi" : "Amount"}</th>
+                  <th className="px-4 py-3">{isSw ? "Mtoa huduma" : "Provider"}</th>
+                  <th className="px-5 py-3 text-right">{isSw ? "Wakati" : "When"}</th>
                 </tr>
               </thead>
               <tbody>

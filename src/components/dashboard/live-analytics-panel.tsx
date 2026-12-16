@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/locale-provider";
 import { Activity, ArrowDown, ArrowUp, Clock, HardDrive, MapPin, UserX, Wifi } from "lucide-react";
 
 export type LiveDeviceItem = {
@@ -79,6 +80,8 @@ export function LiveAnalyticsPanel({
   initialItems: LiveDeviceItem[];
   compact?: boolean;
 }) {
+  const locale = useLocale();
+  const isSw = locale === "sw";
   const [items, setItems] = useState<LiveDeviceItem[]>(initialItems);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
@@ -135,19 +138,19 @@ export function LiveAnalyticsPanel({
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
         <div className="panel p-3 sm:p-4">
-          <p className="text-xs text-[#3e524c]">Wanatumia Sasa</p>
+          <p className="text-xs text-[#3e524c]">{isSw ? "Wanatumia Sasa" : "Active now"}</p>
           <p className="mt-1 font-mono text-lg font-bold text-[#10231f] sm:text-xl">
             {activeStreamingCount} / {onlineItems.length}
           </p>
         </div>
         <div className="panel p-3 sm:p-4">
-          <p className="text-xs text-[#3e524c]">Jumla Download</p>
+          <p className="text-xs text-[#3e524c]">{isSw ? "Jumla Download" : "Total download"}</p>
           <p className="mt-1 font-mono text-lg font-bold text-[#0f6e56] sm:text-xl">
             {DOWN_ARROW}{formatSpeed(totalDownBps)}
           </p>
         </div>
         <div className="panel p-3 sm:p-4">
-          <p className="text-xs text-[#3e524c]">Jumla Upload</p>
+          <p className="text-xs text-[#3e524c]">{isSw ? "Jumla Upload" : "Total upload"}</p>
           <p className="mt-1 font-mono text-lg font-bold text-amber-700 sm:text-xl">
             {UP_ARROW}{formatSpeed(totalUpBps)}
           </p>
@@ -235,14 +238,14 @@ export function LiveAnalyticsPanel({
         <table className="w-full text-left text-sm">
           <thead className="bg-[#f7f4ee] text-[#3e524c]">
             <tr>
-              <th className="px-4 py-3 font-medium">Hali</th>
-              <th className="px-4 py-3 font-medium">Vocha / Bendi</th>
-              <th className="px-4 py-3 font-medium">Download</th>
-              <th className="px-4 py-3 font-medium">Upload</th>
-              <th className="px-4 py-3 font-medium">Muda Uliosalia</th>
-              <th className="px-4 py-3 font-medium">Umbali & Mawimbi</th>
-              <th className="px-4 py-3 font-medium">Data Used</th>
-              <th className="px-4 py-3 font-medium">Kitendo</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Hali" : "Status"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Vocha / Bendi" : "Voucher / Band"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Upakuaji (Download)" : "Download"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Upakiaji (Upload)" : "Upload"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Muda Uliosalia" : "Time remaining"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Umbali & Mawimbi" : "Distance & Signal"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Data iliyotumika" : "Data used"}</th>
+              <th className="px-4 py-3 font-medium">{isSw ? "Kitendo" : "Action"}</th>
             </tr>
           </thead>
           <tbody>
