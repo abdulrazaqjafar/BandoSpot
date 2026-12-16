@@ -151,19 +151,18 @@ async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      <div className="relative w-full overflow-hidden bg-[#071713] text-white">
-        {/* Background Landscape Image */}
+      <div className="relative w-full overflow-hidden bg-[#0b1f1a] text-white">
         <div className="pointer-events-none absolute inset-0 z-0">
           <img
             src="/images/kilimanjaro-hero.jpg"
-            alt="BandoSpot Hotspot Landscape"
+            alt="BandoSpot"
             className="h-full w-full object-cover object-center opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071713]/85 via-[#071713]/45 to-[#071713]/15" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#071713]/85 via-[#071713]/50 to-[#071713]/20" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#071713]/45 via-transparent to-[#071713]/75" />
         </div>
 
-        <header className="relative z-20 border-b border-white/15 bg-[#071713]/55 backdrop-blur-md">
+        <header className="relative z-20 border-b border-white/15 bg-[#071713]/50 backdrop-blur-md">
           <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-white/20">
@@ -178,7 +177,7 @@ async function HomePage() {
               </span>
             </Link>
 
-            <nav className="hidden items-center gap-6 text-sm font-medium text-slate-100 lg:flex">
+            <nav className="hidden items-center gap-6 text-sm font-medium text-slate-100 md:flex">
               <a href="#features" className="transition hover:text-emerald-300">
                 {isSw ? "Vipengele" : "Features"}
               </a>
@@ -215,66 +214,70 @@ async function HomePage() {
           </div>
         </header>
 
-        <section className="relative z-10 mx-auto flex max-w-6xl flex-col justify-between gap-8 px-4 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-16 lg:min-h-[520px] lg:gap-10">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.16em] text-emerald-300 uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
+        <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:py-16">
+          <div className="flex flex-col gap-5 lg:col-span-7">
+            <p className="text-xs font-bold tracking-[0.16em] text-emerald-300 uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
               {home.eyebrow}
             </p>
-            <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-[52px] lg:leading-[1.1]">
-              {home.title}{" "}
-              <span className="bg-gradient-to-r from-emerald-300 to-[#e8a317] bg-clip-text text-transparent">
-                BandoSpot
-              </span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-5xl sm:leading-[1.12]">
+              {home.title}
             </h1>
-            <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-lg">
               {home.body}
             </p>
-
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href="/register"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-6 text-sm font-bold tracking-wide text-white shadow-[0_12px_28px_-8px_rgba(15,110,86,0.75)] transition-all hover:bg-[#0b5844] active:scale-[0.99]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-6 text-sm font-bold tracking-wide text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.65)] transition-all hover:bg-[#0b5844] active:scale-[0.99]"
               >
-                {isSw ? "Anza Siku 7 Bure" : "Start 7-Day Free Trial"}
+                {isSw ? "Anza Bure" : "Start free trial"}
                 <ArrowRight className="size-4" />
               </Link>
-              <a
-                href="#vifaa"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/25 bg-[#071713]/55 px-6 text-sm font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/15"
+              <Link
+                href="/login"
+                className="inline-flex h-12 items-center justify-center rounded-2xl border border-white/25 bg-[#071713]/55 px-6 text-sm font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/15"
               >
-                {isSw ? "Vifaa Vinavyoungwa Mkono" : "Supported Devices"}
-              </a>
+                {isSw ? "Ingia Kwenye Akaunti" : "Sign in"}
+              </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-white/15 bg-[#071713]/75 p-3.5 backdrop-blur-md sm:grid-cols-3 sm:gap-3 sm:p-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
-                <Smartphone className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-white">Mobile Money Auto-Login</p>
-                <p className="truncate text-[11px] text-emerald-300">M-Pesa ? Mixx by Yas ? Airtel</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-[#e8a317]">
-                <Ticket className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-white">Cash Vouchers & Print</p>
-                <p className="truncate text-[11px] text-slate-200">A4 & Thermal POS Ready</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
-                <ShieldCheck className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-white">
-                  {isSw ? "Siku 7 za Majaribio Bure" : "7-Day Free Trial"}
+          <div className="rounded-3xl border border-white/15 bg-[#071713]/75 p-6 text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] backdrop-blur-md lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div>
+                <p className="text-[11px] font-bold tracking-wider text-emerald-300 uppercase">
+                  {isSw ? "Majaribio ya Bure" : "Free Trial"}
                 </p>
-                <p className="truncate text-[11px] text-slate-200">MikroTik RouterOS Ready</p>
+                <p className="mt-0.5 text-base font-extrabold text-white">
+                  {isSw ? "Siku 7 za Majaribio Kamili" : "7 Days Full Access"}
+                </p>
+              </div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300">
+                <ShieldCheck className="size-5" />
+              </span>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-200">{home.trialNote}</p>
+
+            <div className="mt-4 divide-y divide-white/10 text-sm">
+              <div className="flex items-center justify-between py-3">
+                <span className="flex items-center gap-2.5 font-medium text-slate-100">
+                  <Smartphone className="size-4 text-emerald-300" /> Mobile Money Auto-Login
+                </span>
+                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                  Ready
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-3">
+                <span className="flex items-center gap-2.5 font-medium text-slate-100">
+                  <Ticket className="size-4 text-emerald-300" /> Cash Vouchers & Print
+                </span>
+                <span className="font-mono text-xs font-bold text-slate-200">A4 / Thermal</span>
+              </div>
+              <div className="flex items-center justify-between py-3">
+                <span className="flex items-center gap-2.5 font-medium text-slate-100">
+                  <Activity className="size-4 text-emerald-300" /> Live Sessions & Telemetry
+                </span>
+                <span className="font-mono text-xs font-bold text-slate-200">MikroTik</span>
               </div>
             </div>
           </div>
