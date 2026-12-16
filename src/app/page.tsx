@@ -97,7 +97,7 @@ async function HomePage() {
         },
         {
           q: "Nini kinatokea baada ya siku 7 za majaribio ya bure kuisha?",
-          a: "Unaweza kuchagua kifurushi kinachoendana na idadi ya maeneo yako (Starter au Pro) na kulipia ili kuendelea kusimamia hotspot zako bila kupoteza data zako.",
+          a: "Unaweza kuchagua kifurushi kinachoendana na idadi ya maeneo yako na kulipia ili kuendelea kusimamia hotspot zako bila kupoteza data zako.",
         },
       ]
     : [
@@ -151,7 +151,6 @@ async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-900/8 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
@@ -162,6 +161,21 @@ async function HomePage() {
               BandoSpot
             </span>
           </Link>
+
+          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+            <a href="#features" className="transition hover:text-slate-950">
+              {isSw ? "Uwezo" : "Features"}
+            </a>
+            <a href="#how-it-works" className="transition hover:text-slate-950">
+              {isSw ? "Inavyofanya Kazi" : "How It Works"}
+            </a>
+            <a href="#pricing" className="transition hover:text-slate-950">
+              {isSw ? "Bei" : "Pricing"}
+            </a>
+            <a href="#faq" className="transition hover:text-slate-950">
+              FAQ
+            </a>
+          </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             <LanguageSwitch locale={locale} />
@@ -175,7 +189,7 @@ async function HomePage() {
               href="/register"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f6e56] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#0b5844] sm:text-sm"
             >
-              <span>{home.startTrial}</span>
+              <span>{t.startTrial}</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -183,12 +197,11 @@ async function HomePage() {
       </header>
 
       <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-6 sm:py-16">
-        {/* Hero Section */}
         <section className="grid items-center gap-8 lg:grid-cols-12">
           <div className="flex flex-col gap-5 lg:col-span-7">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-700/20 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#0f6e56]">
               <Sparkles className="size-3.5" />
-              <span>{home.badge}</span>
+              <span>{home.eyebrow}</span>
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.12]">
@@ -196,7 +209,7 @@ async function HomePage() {
             </h1>
 
             <p className="max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              {home.subtitle}
+              {home.body}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -204,7 +217,7 @@ async function HomePage() {
                 href="/register"
                 className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[#0f6e56] px-6 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844]"
               >
-                <span>{home.startTrial}</span>
+                <span>{t.startTrial}</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
@@ -216,7 +229,6 @@ async function HomePage() {
             </div>
           </div>
 
-          {/* Right Summary Card */}
           <div className="rounded-3xl border border-slate-900/10 bg-white p-6 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] lg:col-span-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
@@ -231,6 +243,8 @@ async function HomePage() {
                 <ShieldCheck className="size-5" />
               </span>
             </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-slate-600">{home.trialNote}</p>
 
             <div className="mt-4 divide-y divide-slate-100 text-sm">
               <div className="flex items-center justify-between py-3">
@@ -257,15 +271,17 @@ async function HomePage() {
           </div>
         </section>
 
-        {/* Core Offers Grid */}
-        <section className="flex flex-col gap-6">
+        <section id="features" className="flex flex-col gap-6">
           <div>
             <p className="text-xs font-bold tracking-widest text-[#0f6e56] uppercase">
-              {home.offersTitle}
+              {isSw ? "Uwezo wa Mfumo" : "Platform Capabilities"}
             </p>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              {home.offersSubtitle}
+              {home.offerTitle}
             </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              {home.offerBody}
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -287,8 +303,7 @@ async function HomePage() {
           </div>
         </section>
 
-        {/* How It Works (3 Steps) */}
-        <section className="rounded-3xl border border-slate-900/8 bg-white p-6 shadow-xs sm:p-8">
+        <section id="how-it-works" className="rounded-3xl border border-slate-900/8 bg-white p-6 shadow-xs sm:p-8">
           <div className="mb-6">
             <p className="text-xs font-bold tracking-widest text-[#0f6e56] uppercase">
               {isSw ? "Jinsi Inavyofanya Kazi" : "How It Works"}
@@ -322,15 +337,17 @@ async function HomePage() {
           </div>
         </section>
 
-        {/* Supported Routers */}
         <section className="flex flex-col gap-6">
           <div>
             <p className="text-xs font-bold tracking-widest text-[#0f6e56] uppercase">
-              {home.routersTitle}
+              {isSw ? "Vifaa Vinavyoungwa Mkono" : "Hardware Compatibility"}
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
-              {home.routersSubtitle}
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {home.devicesTitle}
             </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              {home.devicesBody}
+            </p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
@@ -377,15 +394,17 @@ async function HomePage() {
           </div>
         </section>
 
-        {/* SaaS Plans */}
-        <section className="flex flex-col gap-6">
+        <section id="pricing" className="flex flex-col gap-6">
           <div>
             <p className="text-xs font-bold tracking-widest text-[#0f6e56] uppercase">
-              {home.plansTitle}
+              {isSw ? "Vifurushi vya Biashara" : "Transparent Pricing"}
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
-              {home.plansSubtitle}
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {home.plansTitle}
             </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              {home.plansBody}
+            </p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
@@ -401,13 +420,21 @@ async function HomePage() {
                       {formatPlanPrice(plan.priceTzs, locale)}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-600">{plan.description}</p>
+                  <p className="text-sm font-medium text-slate-600">{plan.summary}</p>
+                  <ul className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 text-xs font-medium text-slate-700">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-center gap-2">
+                        <Check className="size-3.5 shrink-0 text-[#0f6e56]" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
                 <Link
                   href="/register"
                   className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-4 text-sm font-bold text-white transition hover:bg-[#0b5844]"
                 >
-                  <span>{home.startTrial}</span>
+                  <span>{t.startTrial}</span>
                   <ArrowRight className="size-4" />
                 </Link>
               </article>
@@ -415,8 +442,7 @@ async function HomePage() {
           </div>
         </section>
 
-        {/* FAQ */}
-        <section className="flex flex-col gap-5">
+        <section id="faq" className="flex flex-col gap-5">
           <div className="flex items-center gap-2">
             <HelpCircle className="size-5 text-[#0f6e56]" />
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
@@ -439,7 +465,7 @@ async function HomePage() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
-        BandoSpot Hotspot Platform \u00B7 {home.footerNote}
+        BandoSpot Hotspot Platform \u00B7 Dar es Salaam
       </footer>
     </div>
   );
