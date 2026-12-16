@@ -31,21 +31,28 @@ export async function GET() {
     sessions.map(async (s) => {
       let voucher = s.voucher;
       if (!voucher) {
-        const activeVoucher = await prisma.voucher.findFirst({
+        const fallbackSession = await prisma.deviceSession.findFirst({
           where: {
             siteId: s.siteId,
-            status: VoucherStatus.ACTIVE,
-            deviceSessions: { some: { macAddress: s.macAddress } },
+            macAddress: s.macAddress,
+            voucherId: { not: null },
           },
-          orderBy: { activatedAt: "desc" },
+          orderBy: { lastSeenAt: "desc" },
           select: {
-            code: true,
-            activatedAt: true,
-            expiresAt: true,
-            package: { select: { name: true, durationMins: true } },
+            voucher: {
+              select: {
+                code: true,
+                status: true,
+                activatedAt: true,
+                expiresAt: true,
+                package: { select: { name: true, durationMins: true } },
+              },
+            },
           },
         });
-        if (activeVoucher) voucher = activeVoucher;
+        if (fallbackSession?.voucher && fallbackSession.voucher.status === VoucherStatus.ACTIVE) {
+          voucher = fallbackSession.voucher;
+        }
       }
 
       let computedExpiresAt: string | null = null;

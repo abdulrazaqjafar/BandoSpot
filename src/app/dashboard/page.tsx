@@ -60,7 +60,7 @@ async function OverviewPanel() {
     prisma.voucher.count({
       where: {
         organizationId: user.organizationId,
-        status: { in: [VoucherStatus.ACTIVE, VoucherStatus.USED] },
+        status: { in: [VoucherStatus.ACTIVE, VoucherStatus.EXPIRED] },
         ...(isCashier ? { siteId: cashierSiteId } : {}),
       },
     }),
@@ -74,7 +74,7 @@ async function OverviewPanel() {
     prisma.voucher.findMany({
       where: {
         organizationId: user.organizationId,
-        status: { in: [VoucherStatus.ACTIVE, VoucherStatus.USED] },
+        status: { in: [VoucherStatus.ACTIVE, VoucherStatus.EXPIRED] },
         ...(isCashier ? { siteId: cashierSiteId } : {}),
       },
       select: { package: { select: { id: true, name: true, priceTzs: true } } },
