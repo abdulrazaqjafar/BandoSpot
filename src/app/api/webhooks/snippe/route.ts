@@ -1,4 +1,5 @@
-﻿export const maxDuration = 30;
+export const maxDuration = 30;
+
 import { decryptSecret } from "@/lib/crypto";
 import { applySnippeEvent } from "@/lib/fulfillment";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +7,10 @@ import { SnippeError, verifySnippeWebhook } from "@/lib/snippe";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
+  if (!rawBody.trim()) {
+    return new Response("Empty webhook payload", { status: 400 });
+  }
+
   const url = new URL(request.url);
   const orgId = url.searchParams.get("orgId")?.trim() || null;
 
@@ -33,11 +38,35 @@ export async function POST(request: Request) {
       timestamp: request.headers.get("x-webhook-timestamp"),
       signingKey,
     });
-    await applySnippeEvent(event);
+
+    const reference = event.data?.reference?.trim();
+    if (!reference) {
+      return new Response("Missing payment reference", { status: 400 });
+    }
+
+    await applySnippeEvent({
+      ...event,
+      data: {
+        ...event.data,
+        reference,
+      },
+    });
+
     return new Response("OK", { status: 200 });
   } catch (error) {
-    const status = error instanceof SnippeError ? error.status : 500;
-    const message = status === 400 ? "Invalid webhook" : "Webhook failed";
-    return new Response(message, { status });
+    if (error instanceof SnippeError) {
+      if (error.status >= 500) {
+        console.error("[BandoSpot Snippe Webhook Config Error]", error.message);
+      }
+      return new Response(error.status >= 500 ? "Webhook misconfigured" : error.message, {
+        status: error.status,
+      });
+    }
+
+    console.error("[BandoSpot Snippe Webhook Error]", {
+      orgId,
+      error,
+    });
+    return new Response("Webhook processing failed", { status: 500 });
   }
 }
