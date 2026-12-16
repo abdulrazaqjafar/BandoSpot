@@ -143,7 +143,7 @@ async function HomePage() {
       kind: home.ruijieKind,
       status: home.comingSoon,
       ready: false,
-      icon: Radio,
+      icon: Wifi,
       body: home.ruijieBody,
       points: home.ruijiePoints,
     },
