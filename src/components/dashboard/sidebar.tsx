@@ -12,6 +12,7 @@ const hrefs = [
   { href: "/dashboard/cashiers", key: "cashiers", ownerOnly: true },
   { href: "/dashboard/vouchers", key: "vouchers", ownerOnly: false },
   { href: "/dashboard/devices", key: "devices", ownerOnly: false },
+  { href: "/dashboard/network-map", label: "Network map", ownerOnly: false },
   { href: "/dashboard/sales", key: "sales", ownerOnly: false },
   { href: "/dashboard/wallet", key: "wallet", ownerOnly: true },
   { href: "/dashboard/billing", key: "billing", ownerOnly: true },
