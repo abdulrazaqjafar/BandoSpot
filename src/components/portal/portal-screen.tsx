@@ -183,33 +183,43 @@ export function PortalScreen({
         {/* Executive Top Card */}
         <header className="overflow-hidden rounded-3xl border border-slate-900/10 bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
           <div className="flex items-center justify-between gap-3 bg-[#0c2d26] px-5 py-3.5 text-white sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/images/bandospot-icon.png"
-                alt="BandoSpot"
-                className="h-6 w-6 rounded-md object-contain"
-              />
-              <span className="text-xs font-bold tracking-[0.14em] text-emerald-100 uppercase">
-                BandoSpot Hotspot
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-white/15">
+                <img
+                  src="/images/bandospot-icon.png"
+                  alt="BandoSpot"
+                  className="h-6 w-6 object-contain"
+                />
               </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold tracking-tight text-white">
+                  BandoSpot
+                </p>
+                <p className="truncate text-[11px] font-medium text-emerald-200/80">
+                  BandoSpot Hotspot
+                </p>
+              </div>
             </div>
             <LanguageSwitch locale={locale} />
           </div>
 
-          <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-[#0f6e56] uppercase">
                 Captive Gateway
               </p>
-              <h1 className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[26px]">
                 {siteName}
               </h1>
               {deviceLabel ? (
-                <p className="mt-1 truncate text-xs font-medium text-slate-500">{deviceLabel}</p>
+                <div className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />
+                  <span className="truncate">{deviceLabel}</span>
+                </div>
               ) : null}
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
+            <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               Ready
             </span>
