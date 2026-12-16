@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   ArrowRight,
@@ -229,36 +229,54 @@ export function LoginForm({ next }: { next?: string }) {
   const maskedEmail = otpState.maskedEmail || loginState.maskedEmail || "";
 
   const otpFormRef = useRef<HTMLFormElement | null>(null);
-  const lastAutoSubmittedCodeRef = useRef<string>("");
+  const lastSubmittedCodeRef = useRef<string>("");
   const [otpCode, setOtpCode] = useState("");
 
   useEffect(() => {
     setOtpCode("");
-    lastAutoSubmittedCodeRef.current = "";
+    lastSubmittedCodeRef.current = "";
   }, [challengeToken, resetToPassword]);
 
   useEffect(() => {
     if (otpState.message || otpState.errors?.code) {
-      lastAutoSubmittedCodeRef.current = "";
+      lastSubmittedCodeRef.current = "";
     }
   }, [otpState]);
+
+  const submitOtpCode = (codeValue: string) => {
+    const clean = codeValue.replace(/\D/g, "").slice(0, 6);
+    if (clean.length !== 6 || !challengeToken) return;
+    if (lastSubmittedCodeRef.current === clean) return;
+    lastSubmittedCodeRef.current = clean;
+
+    const fd = new FormData();
+    fd.set("challengeToken", challengeToken);
+    fd.set("maskedEmail", maskedEmail);
+    fd.set("code", clean);
+
+    startTransition(() => {
+      otpAction(fd);
+    });
+  };
 
   const handleOtpChange = (rawValue: string) => {
     const digitsOnly = rawValue.replace(/\D/g, "").slice(0, 6);
     setOtpCode(digitsOnly);
-    if (digitsOnly.length === 6 && lastAutoSubmittedCodeRef.current !== digitsOnly) {
-      lastAutoSubmittedCodeRef.current = digitsOnly;
-      queueMicrotask(() => {
-        otpFormRef.current?.requestSubmit();
-      });
-    } else if (digitsOnly.length < 6) {
-      lastAutoSubmittedCodeRef.current = "";
+    if (digitsOnly.length === 6) {
+      submitOtpCode(digitsOnly);
+    } else {
+      lastSubmittedCodeRef.current = "";
     }
+  };
+
+  const handleOtpFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submitOtpCode(otpCode);
   };
 
   if (activeOtp && challengeToken) {
     return (
-      <form ref={otpFormRef} action={otpAction} className="flex flex-col gap-4">
+      <form ref={otpFormRef} onSubmit={handleOtpFormSubmit} noValidate className="flex flex-col gap-4">
         <input type="hidden" name="challengeToken" value={challengeToken} />
         <input type="hidden" name="maskedEmail" value={maskedEmail} />
 
@@ -288,7 +306,6 @@ export function LoginForm({ next }: { next?: string }) {
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
-              pattern="[0-9]{6}"
               maxLength={6}
               placeholder="000000"
               value={otpCode}
