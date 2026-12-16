@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import {
   ArrowRight,
@@ -228,6 +229,7 @@ export function LoginForm({ next }: { next?: string }) {
   const challengeToken = otpState.challengeToken || loginState.challengeToken || "";
   const maskedEmail = otpState.maskedEmail || loginState.maskedEmail || "";
 
+  const router = useRouter();
   const otpFormRef = useRef<HTMLFormElement | null>(null);
   const lastSubmittedCodeRef = useRef<string>("");
   const [otpCode, setOtpCode] = useState("");
@@ -274,6 +276,12 @@ export function LoginForm({ next }: { next?: string }) {
     e.preventDefault();
     submitOtpCode(otpCode);
   };
+
+  useEffect(() => {
+    if (!isVerifyingOtp && activeOtp && otpState && !otpState.message && !otpState.errors?.code && otpState.challengeToken === undefined && otpState.otpRequired === undefined && lastSubmittedCodeRef.current.length === 6) {
+      router.replace("/dashboard");
+    }
+  }, [isVerifyingOtp, activeOtp, otpState, router]);
 
   if (activeOtp && challengeToken) {
     return (
