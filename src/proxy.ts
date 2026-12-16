@@ -14,9 +14,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isAuthPage && session) {
-    const response = NextResponse.next();
-    response.cookies.delete(SESSION_COOKIE);
-    return response;
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   return NextResponse.next();
