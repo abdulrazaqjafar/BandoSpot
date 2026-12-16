@@ -151,138 +151,138 @@ async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-900/8 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src="/images/bandospot-icon.png"
-              alt="BandoSpot"
-              className="h-9 w-9 rounded-xl object-contain"
-            />
-            <span className="text-base font-extrabold tracking-tight text-slate-900">
-              BandoSpot
-            </span>
-          </Link>
-
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-            <a href="#features" className="transition hover:text-slate-950">
-              {isSw ? "Uwezo" : "Features"}
-            </a>
-            <a href="#how-it-works" className="transition hover:text-slate-950">
-              {isSw ? "Inavyofanya Kazi" : "How It Works"}
-            </a>
-            <a href="#pricing" className="transition hover:text-slate-950">
-              {isSw ? "Bei" : "Pricing"}
-            </a>
-            <a href="#faq" className="transition hover:text-slate-950">
-              FAQ
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <LanguageSwitch locale={locale} />
-            <Link
-              href="/login"
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 sm:text-sm"
-            >
-              {t.signIn}
-            </Link>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f6e56] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#0b5844] sm:text-sm"
-            >
-              <span>{t.startTrial}</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
+      <div className="relative w-full overflow-hidden bg-[#061310] text-white">
+        {/* Full-Width Kilimanjaro Background */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <img
+            src="/images/kilimanjaro-hero.jpg"
+            alt="Mount Kilimanjaro"
+            className="h-full w-full object-cover object-center opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#061310]/90 via-[#061310]/55 to-[#061310]/20" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#061310]/65 via-transparent to-[#061310]/85" />
         </div>
-      </header>
 
-      <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-6 sm:py-16">
-        <section className="relative -mx-4 -mt-10 overflow-hidden rounded-3xl border border-slate-900/10 bg-slate-950 px-6 py-12 text-white sm:-mx-6 sm:px-10 sm:py-16 lg:-mx-8 lg:px-12 lg:py-20">
-          {/* Background Image with Dark Overlay */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src="/images/kilimanjaro-hero.jpg"
-              alt="Mount Kilimanjaro"
-              className="h-full w-full object-cover opacity-35"
-            />
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#081a16] via-[#0c221d]/90 to-slate-950/70" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#081a16]/40" />
+        <header className="relative z-20 border-b border-white/10 bg-[#061310]/35 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-white/20">
+                <img
+                  src="/images/bandospot-icon.png"
+                  alt="BandoSpot"
+                  className="h-7 w-7 object-contain"
+                />
+              </span>
+              <span className="text-base font-extrabold tracking-tight text-white">
+                BandoSpot
+              </span>
+            </Link>
+
+            <nav className="hidden items-center gap-6 text-sm font-medium text-slate-200 md:flex">
+              <a href="#features" className="transition hover:text-white">
+                {isSw ? "Vipengele" : "Features"}
+              </a>
+              <a href="#how" className="transition hover:text-white">
+                {isSw ? "Mwongozo" : "How It Works"}
+              </a>
+              <a href="#vifaa" className="transition hover:text-white">
+                {isSw ? "Vifaa" : "Devices"}
+              </a>
+              <a href="#pricing" className="transition hover:text-white">
+                {isSw ? "Vifurushi & Bei" : "Pricing"}
+              </a>
+              <a href="#faq" className="transition hover:text-white">
+                FAQ
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <LanguageSwitch locale={locale} />
+              <Link
+                href="/login"
+                className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
+              >
+                {isSw ? "Ingia" : "Sign in"}
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f6e56] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0b5844] sm:text-sm"
+              >
+                {isSw ? "Anza Bure" : "Start free trial"}
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
+        </header>
+
+        <section className="relative z-10 mx-auto flex max-w-6xl flex-col justify-between gap-10 px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:min-h-[560px]">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold tracking-[0.18em] text-emerald-300 uppercase">
+              Tanzania Hotspot OS & Billing
+            </p>
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+              {home.title}{" "}
+              <span className="bg-gradient-to-r from-emerald-300 to-[#e8a317] bg-clip-text text-transparent">
+                BandoSpot
+              </span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-100/95 sm:text-lg">
+              {home.body}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                href="/register"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-6 text-sm font-bold tracking-wide text-white shadow-[0_12px_28px_-8px_rgba(15,110,86,0.7)] transition-all hover:bg-[#0b5844] active:scale-[0.99]"
+              >
+                {isSw ? "Anza Siku 7 Bure" : "Start 7-Day Free Trial"}
+                <ArrowRight className="size-4" />
+              </Link>
+              <a
+                href="#vifaa"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/25 bg-black/30 px-6 text-sm font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/15"
+              >
+                {isSw ? "Vifaa Vinavyounga Mkono" : "Supported Devices"}
+              </a>
+            </div>
           </div>
 
-          <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
-            <div className="flex flex-col gap-5 lg:col-span-7">
-              <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold tracking-wider text-emerald-400 uppercase">
-                Tanzania Hotspot OS & Billing
-              </div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
-                {home.title}{" "}
-                <span className="bg-gradient-to-r from-emerald-400 to-[#e8a317] bg-clip-text text-transparent">
-                  BandoSpot
-                </span>
-              </h1>
-              <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                {home.body}
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/register"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#e8a317] px-6 text-sm font-bold tracking-wide text-[#10231f] shadow-[0_10px_24px_-8px_rgba(232,163,23,0.45)] transition-all hover:bg-[#d49312] active:scale-[0.99]"
-                >
-                  {isSw ? "Anza Siku 7 Bure" : "Start 7-Day Free Trial"}
-                  <ArrowRight className="size-4" />
-                </Link>
-                <Link
-                  href="#vifaa"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-6 text-sm font-bold tracking-wide text-white backdrop-blur-xs transition-all hover:bg-white/10"
-                >
-                  {isSw ? "Vifaa Vinavyoungwa Mkono" : "Supported Devices"}
-                </Link>
+          {/* Compact Bottom Glass Strip for Trial & Readiness */}
+          <div className="grid gap-3 rounded-2xl border border-white/15 bg-[#061310]/70 p-4 backdrop-blur-md sm:grid-cols-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+                <Smartphone className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-white">Mobile Money Auto-Login</p>
+                <p className="truncate text-[11px] text-emerald-300">M-Pesa ? Mixx by Yas ? Airtel</p>
               </div>
             </div>
-
-            <div className="relative z-10 rounded-3xl border border-white/10 bg-slate-900/60 p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-md lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div>
-                  <p className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    {isSw ? "Majaribio ya Bure" : "Free Trial"}
-                  </p>
-                  <p className="mt-0.5 text-base font-extrabold text-white">
-                    {isSw ? "Siku 7 za Majaribio Kamili" : "7 Days Full Access"}
-                  </p>
-                </div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
-                  <ShieldCheck className="size-5" />
-                </span>
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-[#e8a317]">
+                <Ticket className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-white">Cash Vouchers & Print</p>
+                <p className="truncate text-[11px] text-slate-300">A4 & Thermal POS Ready</p>
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-slate-300">{home.trialNote}</p>
-
-              <div className="mt-4 divide-y divide-white/5 text-sm">
-                <div className="flex items-center justify-between py-3">
-                  <span className="flex items-center gap-2.5 font-medium text-slate-200">
-                    <Smartphone className="size-4 text-[#e8a317]" /> Mobile Money Auto-Login
-                  </span>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
-                    Ready
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <span className="flex items-center gap-2.5 font-medium text-slate-200">
-                    <Ticket className="size-4 text-[#e8a317]" /> Cash Vouchers & Print
-                  </span>
-                  <span className="font-mono text-xs font-bold text-slate-300">A4 / Thermal</span>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <span className="flex items-center gap-2.5 font-medium text-slate-200">
-                    <Activity className="size-4 text-[#e8a317]" /> Live Sessions & Telemetry
-                  </span>
-                  <span className="font-mono text-xs font-bold text-slate-300">MikroTik</span>
-                </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+                <ShieldCheck className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-white">
+                  {isSw ? "Siku 7 za Majaribio Bure" : "7-Day Free Trial"}
+                </p>
+                <p className="truncate text-[11px] text-slate-300">MikroTik RouterOS Ready</p>
               </div>
             </div>
           </div>
         </section>
+      </div>
+
+      <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12 sm:gap-20 sm:px-6 sm:py-16">
 
         <section id="features" className="flex flex-col gap-6">
           <div>
