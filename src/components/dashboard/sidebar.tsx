@@ -6,8 +6,8 @@ import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
 type NavItem =
-  | { href: string; key: string; ownerOnly: boolean; customLabel?: never }
-  | { href: string; customLabel: string; ownerOnly: boolean; key?: never };
+  | { readonly href: string; readonly key: string; readonly ownerOnly: boolean }
+  | { readonly href: string; readonly customLabel: string; readonly ownerOnly: boolean };
 
 const hrefs: readonly NavItem[] = [
   { href: "/dashboard", key: "overview", ownerOnly: false },
@@ -36,16 +36,16 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
       : t.subscriptionInactive;
 
   const navLabels = t.nav as Record<string, string>;
-  const links = hrefs
-    .filter((link) => owner || !link.ownerOnly)
-    .map((link) => ({
-      href: link.href,
-      label: link.customLabel
-        ? link.customLabel
-        : link.key === "wallet"
-          ? navLabels.wallet ?? (locale === "sw" ? "Pochi & Malipo" : "Wallet & Payouts")
-          : navLabels[link.key],
-    }));
+  const links = hrefs.filter((link) => owner || !link.ownerOnly).map((link) => {
+    if ("customLabel" in link) {
+      return { href: link.href, label: link.customLabel };
+    }
+    const label =
+      link.key === "wallet"
+        ? navLabels.wallet ?? (locale === "sw" ? "Pochi & Malipo" : "Wallet & Payouts")
+        : navLabels[link.key] ?? link.key;
+    return { href: link.href, label };
+  });
 
   return (
     <SidebarNav
