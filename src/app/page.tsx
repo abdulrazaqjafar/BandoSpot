@@ -217,20 +217,20 @@ async function HomePage() {
                 Tanzania Hotspot OS & Billing
               </div>
               <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
-                {home.heroTitle}{" "}
+                {home.title}{" "}
                 <span className="bg-gradient-to-r from-emerald-400 to-[#e8a317] bg-clip-text text-transparent">
                   BandoSpot
                 </span>
               </h1>
               <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                {home.heroSubtitle}
+                {home.body}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/register"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#e8a317] px-6 text-sm font-bold tracking-wide text-[#10231f] shadow-[0_10px_24px_-8px_rgba(232,163,23,0.45)] transition-all hover:bg-[#d49312] active:scale-[0.99]"
                 >
-                  {home.getStarted}
+                  {isSw ? "Anza Siku 7 Bure" : "Start 7-Day Free Trial"}
                   <ArrowRight className="size-4" />
                 </Link>
                 <Link
@@ -246,10 +246,10 @@ async function HomePage() {
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
                   <p className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
-                    {home.trialBanner}
+                    {isSw ? "Majaribio ya Bure" : "Free Trial"}
                   </p>
                   <p className="mt-0.5 text-base font-extrabold text-white">
-                    {home.trialTitle}
+                    {isSw ? "Siku 7 za Majaribio Kamili" : "7 Days Full Access"}
                   </p>
                 </div>
                 <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
