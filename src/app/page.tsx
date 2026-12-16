@@ -201,10 +201,6 @@ async function HomePage() {
       <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-6 sm:py-16">
         <section className="grid items-center gap-8 lg:grid-cols-12">
           <div className="flex flex-col gap-5 lg:col-span-7">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-700/20 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#0f6e56]">
-              <Sparkles className="size-3.5" />
-              <span>{home.eyebrow}</span>
-            </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.12]">
               {home.title}
