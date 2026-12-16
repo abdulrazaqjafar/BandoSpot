@@ -224,7 +224,7 @@ async function HomePage() {
             <p className="max-w-2xl text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-lg">
               {home.body}
             </p>
-            <div className="pt-1">
+            <div className="flex justify-end pt-1">
               <Link
                 href="/register"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0f6e56] px-6 text-sm font-bold tracking-wide text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.7)] transition-all hover:bg-[#0b5844] active:scale-[0.99] sm:h-12 sm:rounded-2xl"
