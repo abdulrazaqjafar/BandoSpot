@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import {
   ArrowRight,
@@ -231,6 +231,7 @@ export function LoginForm({ next }: { next?: string }) {
   const otpFormRef = useRef<HTMLFormElement | null>(null);
   const lastSubmittedCodeRef = useRef<string>("");
   const [otpCode, setOtpCode] = useState("");
+  const [isVerifyingOtp, startOtpTransition] = useTransition();
 
   useEffect(() => {
     setOtpCode("");
@@ -245,7 +246,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   const submitOtpCode = (codeValue: string) => {
     const clean = codeValue.replace(/\D/g, "").slice(0, 6);
-    if (clean.length !== 6 || !challengeToken) return;
+    if (clean.length !== 6 || !challengeToken || isVerifyingOtp) return;
     if (lastSubmittedCodeRef.current === clean) return;
     lastSubmittedCodeRef.current = clean;
 
@@ -254,7 +255,7 @@ export function LoginForm({ next }: { next?: string }) {
     fd.set("maskedEmail", maskedEmail);
     fd.set("code", clean);
 
-    startTransition(() => {
+    startOtpTransition(() => {
       otpAction(fd);
     });
   };
@@ -310,6 +311,7 @@ export function LoginForm({ next }: { next?: string }) {
               placeholder="000000"
               value={otpCode}
               onChange={(e) => handleOtpChange(e.target.value)}
+              disabled={isVerifyingOtp}
               autoFocus
               className="h-12 rounded-xl border-slate-300 bg-slate-50/50 pl-10 font-mono text-lg font-extrabold tracking-[0.35em] focus:border-[#0f6e56] focus:bg-white"
               required
@@ -318,6 +320,17 @@ export function LoginForm({ next }: { next?: string }) {
           <FieldError errors={otpState.errors?.code} />
         </div>
 
+        {isVerifyingOtp ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-[#0f6e56]">
+            <Loader2 className="size-4 shrink-0 animate-spin" />
+            <span>
+              {isSw
+                ? "Inahakiki msimbo wa tarakimu 6 kiotomatiki..."
+                : "Auto-verifying your 6-digit code..."}
+            </span>
+          </div>
+        ) : null}
+
         {otpState.message ? (
           <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-900">
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
@@ -325,7 +338,23 @@ export function LoginForm({ next }: { next?: string }) {
           </div>
         ) : null}
 
-        <Submit label={isSw ? "Thibitisha na Ingia" : "Verify & Sign in"} />
+        <button
+          type="submit"
+          disabled={isVerifyingOtp || otpCode.length !== 6}
+          className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844] active:scale-[0.99] disabled:opacity-60"
+        >
+          {isVerifyingOtp ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              <span>{t.auth.wait}</span>
+            </>
+          ) : (
+            <>
+              <span>{isSw ? "Thibitisha na Ingia" : "Verify & Sign in"}</span>
+              <ArrowRight className="size-4" />
+            </>
+          )}
+        </button>
 
         <button
           type="button"
