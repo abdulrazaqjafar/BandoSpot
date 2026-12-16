@@ -157,13 +157,13 @@ async function HomePage() {
           <img
             src="/images/kilimanjaro-hero.jpg"
             alt="Mount Kilimanjaro"
-            className="h-full w-full object-cover object-center opacity-90"
+            className="h-full w-full object-cover object-center opacity-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#061310]/90 via-[#061310]/55 to-[#061310]/20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#061310]/65 via-transparent to-[#061310]/85" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#061310]/75 via-[#061310]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#061310]/35 via-transparent to-[#061310]/65" />
         </div>
 
-        <header className="relative z-20 border-b border-white/10 bg-[#061310]/35 backdrop-blur-md">
+        <header className="relative z-20 border-b border-white/15 bg-[#061310]/20 backdrop-blur-xs">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <Link href="/" className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-white/20">
@@ -220,13 +220,13 @@ async function HomePage() {
             <p className="text-xs font-bold tracking-[0.18em] text-emerald-300 uppercase">
               Tanzania Hotspot OS & Billing
             </p>
-            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
               {home.title}{" "}
               <span className="bg-gradient-to-r from-emerald-300 to-[#e8a317] bg-clip-text text-transparent">
                 BandoSpot
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-100/95 sm:text-lg">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] sm:text-lg">
               {home.body}
             </p>
 
