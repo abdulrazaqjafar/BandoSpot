@@ -10,6 +10,9 @@ import { prisma } from "@/lib/prisma";
 import { listCashBatches } from "@/lib/voucher-batches";
 import { Role } from "@prisma/client";
 
+const MULT = "\u00D7";
+const SEP = " \u00B7 ";
+
 async function PrintPanel({ searchParams }: { searchParams: Promise<{ batch?: string }> }) {
   const user = await requireUser();
   const locale = await getLocale();
@@ -33,15 +36,15 @@ async function PrintPanel({ searchParams }: { searchParams: Promise<{ batch?: st
               <li key={batch.batchId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <p className="text-sm font-medium text-[#10231f]">
-                    {batch.count} × {batch.packageName} · {formatTzs(batch.priceTzs)}
+                    {batch.count} {MULT} {batch.packageName}{SEP}{formatTzs(batch.priceTzs)}
                   </p>
                   <p className="text-xs text-[#3e524c]">
                     {batch.siteName}
-                    {batch.createdAt ? ` · ${formatWhen(batch.createdAt, locale)}` : ""}
+                    {batch.createdAt ? SEP + formatWhen(batch.createdAt, locale) : ""}
                   </p>
                 </div>
                 <Link
-                  href={`/dashboard/vouchers/print?batch=${batch.batchId}`}
+                  href={"/dashboard/vouchers/print?batch=" + encodeURIComponent(batch.batchId)}
                   className="text-sm font-semibold text-[#0f6e56]"
                 >
                   {t.open}
@@ -66,7 +69,7 @@ async function PrintPanel({ searchParams }: { searchParams: Promise<{ batch?: st
     orderBy: { code: "asc" },
     include: {
       site: { select: { name: true } },
-      package: { select: { name: true, priceTzs: true } },
+      package: { select: { name: true, priceTzs: true, durationMins: true } },
     },
   });
 
@@ -84,19 +87,15 @@ async function PrintPanel({ searchParams }: { searchParams: Promise<{ batch?: st
   const first = vouchers[0];
 
   return (
-    <div>
-      <p className="no-print mb-4">
-        <Link href="/dashboard/vouchers" className="text-sm font-medium text-[#0f6e56]">
-          {t.backVouchers}
-        </Link>
-      </p>
-      <VoucherSheet
-        siteName={first.site.name}
-        packageName={first.package.name}
-        priceTzs={first.package.priceTzs}
-        codes={vouchers.map((voucher) => voucher.code)}
-      />
-    </div>
+    <VoucherSheet
+      brandName={user.organizationName}
+      siteName={first.site.name}
+      packageName={first.package.name}
+      priceTzs={first.package.priceTzs}
+      durationMins={first.package.durationMins}
+      batchId={batchId}
+      codes={vouchers.map((voucher) => voucher.code)}
+    />
   );
 }
 
