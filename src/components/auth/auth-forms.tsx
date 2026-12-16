@@ -1,23 +1,47 @@
-﻿"use client";
+"use client";
 
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Eye, EyeOff, Lock, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldAlert,
+  User,
+} from "lucide-react";
 import { login, register, type AuthState } from "@/app/actions/auth";
 import { useLocale } from "@/components/locale-provider";
-import { Button } from "@/components/ui/button";
 import { FieldError, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { messages } from "@/lib/i18n";
+
+const SEP = " \u00B7 ";
 
 function Submit({ label }: { label: string }) {
   const { pending } = useFormStatus();
   const wait = messages(useLocale()).auth.wait;
   return (
-    <Button type="submit" disabled={pending} className="h-11 w-full gap-2 font-semibold">
-      <Lock className="size-4" />
-      <span>{pending ? wait : label}</span>
-    </Button>
+    <button
+      type="submit"
+      disabled={pending}
+      className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844] active:scale-[0.99] disabled:opacity-60"
+    >
+      {pending ? (
+        <>
+          <Loader2 className="size-4 animate-spin" />
+          <span>{wait}</span>
+        </>
+      ) : (
+        <>
+          <span>{label}</span>
+          <ArrowRight className="size-4" />
+        </>
+      )}
+    </button>
   );
 }
 
@@ -65,45 +89,59 @@ export function RegisterForm() {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="organizationName">{t.organization}</Label>
-        <Input
-          id="organizationName"
-          name="organizationName"
-          placeholder="Kariakoo Hotspot"
-          maxLength={80}
-          required
-        />
+        <div className="relative">
+          <Building2 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+          <Input
+            id="organizationName"
+            name="organizationName"
+            placeholder="Kariakoo Hotspot"
+            maxLength={80}
+            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:border-[#0f6e56] focus:bg-white"
+            required
+          />
+        </div>
         <FieldError errors={state.errors?.organizationName} />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="name">{t.name}</Label>
-        <Input
-          id="name"
-          name="name"
-          placeholder="Amina Hassan"
-          autoComplete="name"
-          maxLength={80}
-          required
-        />
+        <div className="relative">
+          <User className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+          <Input
+            id="name"
+            name="name"
+            placeholder="Amina Hassan"
+            autoComplete="name"
+            maxLength={80}
+            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:border-[#0f6e56] focus:bg-white"
+            required
+          />
+        </div>
         <FieldError errors={state.errors?.name} />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">{t.email}</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          maxLength={120}
-          required
-        />
+        <div className="relative">
+          <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="you@business.co.tz"
+            autoComplete="email"
+            maxLength={120}
+            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:border-[#0f6e56] focus:bg-white"
+            required
+          />
+        </div>
         <FieldError errors={state.errors?.email} />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">{t.password}</Label>
         <div className="relative">
+          <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
           <Input
             id="password"
             name="password"
@@ -111,20 +149,19 @@ export function RegisterForm() {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="pr-10"
+            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pr-10 pl-10 focus:border-[#0f6e56] focus:bg-white"
             required
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#3e524c] hover:text-[#10231f]"
+            className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-700"
           >
             {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
 
-        {/* Password strength bar */}
         {password.length > 0 ? (
           <div className="mt-1 space-y-1">
             <div className="flex gap-1">
@@ -132,17 +169,17 @@ export function RegisterForm() {
                 <span
                   key={idx}
                   className={`h-1.5 flex-1 rounded-full transition-colors ${
-                    idx < strength ? strengthColors[strength - 1] : "bg-[#10231f]/15"
+                    idx < strength ? strengthColors[strength - 1] : "bg-slate-200"
                   }`}
                 />
               ))}
             </div>
-            <p className="text-xs text-[#3e524c]">
+            <p className="text-xs text-slate-500">
               {isSw ? "Nguvu ya nenosiri: " : "Strength: "}
-              <span className="font-semibold text-[#10231f]">
+              <span className="font-semibold text-slate-800">
                 {strengthLabels[Math.max(0, strength - 1)]}
               </span>
-              {" • "}
+              {SEP}
               {isSw
                 ? "Herufi 8+, kubwa, ndogo & namba"
                 : "8+ chars, uppercase, lowercase & number"}
@@ -154,8 +191,8 @@ export function RegisterForm() {
       </div>
 
       {state.message ? (
-        <div className="flex items-start gap-2 rounded-xl border border-[#9b2c2c]/30 bg-[#9b2c2c]/10 p-3 text-sm text-[#9b2c2c]">
-          <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+        <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-900">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
           <span>{state.message}</span>
         </div>
       ) : null}
@@ -187,33 +224,39 @@ export function LoginForm({ next }: { next?: string }) {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">{t.auth.email}</Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          maxLength={120}
-          required
-        />
+        <div className="relative">
+          <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="you@business.co.tz"
+            autoComplete="email"
+            maxLength={120}
+            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:border-[#0f6e56] focus:bg-white"
+            required
+          />
+        </div>
         <FieldError errors={state.errors?.email} />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">{t.auth.password}</Label>
         <div className="relative">
+          <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
           <Input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            className="pr-10"
+            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pr-10 pl-10 focus:border-[#0f6e56] focus:bg-white"
             required
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#3e524c] hover:text-[#10231f]"
+            className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-slate-700"
           >
             {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
@@ -222,8 +265,8 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
 
       {state.message ? (
-        <div className="flex items-start gap-2 rounded-xl border border-[#9b2c2c]/30 bg-[#9b2c2c]/10 p-3 text-sm text-[#9b2c2c]">
-          <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+        <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-900">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-red-600" />
           <span>{state.message}</span>
         </div>
       ) : null}
