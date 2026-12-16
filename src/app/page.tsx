@@ -199,65 +199,86 @@ async function HomePage() {
       </header>
 
       <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-10 sm:gap-20 sm:px-6 sm:py-16">
-        <section className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 lg:col-span-7">
-
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.12]">
-              {home.title}
-            </h1>
-
-            <p className="max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              {home.body}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/register"
-                className="inline-flex h-12 items-center gap-2 rounded-2xl bg-[#0f6e56] px-6 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844]"
-              >
-                <span>{t.startTrial}</span>
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
+        <section className="relative -mx-4 -mt-10 overflow-hidden rounded-3xl border border-slate-900/10 bg-slate-950 px-6 py-12 text-white sm:-mx-6 sm:px-10 sm:py-16 lg:-mx-8 lg:px-12 lg:py-20">
+          {/* Background Image with Dark Overlay */}
+          <div className="absolute inset-0 z-0">
+            <img
+              src="/images/kilimanjaro-hero.jpg"
+              alt="Mount Kilimanjaro"
+              className="h-full w-full object-cover opacity-35"
+            />
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#081a16] via-[#0c221d]/90 to-slate-950/70" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#081a16]/40" />
           </div>
 
-          <div className="rounded-3xl border border-slate-900/10 bg-white p-6 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                  Hotspot Control Plane
-                </p>
-                <p className="mt-0.5 text-base font-extrabold text-slate-900">
-                  RADIUS + Captive Portal
-                </p>
+          <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+            <div className="flex flex-col gap-5 lg:col-span-7">
+              <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold tracking-wider text-emerald-400 uppercase">
+                Tanzania Hotspot OS & Billing
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-[#0f6e56]">
-                <ShieldCheck className="size-5" />
-              </span>
+              <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+                {home.heroTitle}{" "}
+                <span className="bg-gradient-to-r from-emerald-400 to-[#e8a317] bg-clip-text text-transparent">
+                  BandoSpot
+                </span>
+              </h1>
+              <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                {home.heroSubtitle}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/register"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#e8a317] px-6 text-sm font-bold tracking-wide text-[#10231f] shadow-[0_10px_24px_-8px_rgba(232,163,23,0.45)] transition-all hover:bg-[#d49312] active:scale-[0.99]"
+                >
+                  {home.getStarted}
+                  <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="#vifaa"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-6 text-sm font-bold tracking-wide text-white backdrop-blur-xs transition-all hover:bg-white/10"
+                >
+                  {isSw ? "Vifaa Vinavyoungwa Mkono" : "Supported Devices"}
+                </Link>
+              </div>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-slate-600">{home.trialNote}</p>
+            <div className="relative z-10 rounded-3xl border border-white/10 bg-slate-900/60 p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-md lg:col-span-5">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                  <p className="text-[11px] font-bold tracking-wider text-emerald-400 uppercase">
+                    {home.trialBanner}
+                  </p>
+                  <p className="mt-0.5 text-base font-extrabold text-white">
+                    {home.trialTitle}
+                  </p>
+                </div>
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
+                  <ShieldCheck className="size-5" />
+                </span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-slate-300">{home.trialNote}</p>
 
-            <div className="mt-4 divide-y divide-slate-100 text-sm">
-              <div className="flex items-center justify-between py-3">
-                <span className="flex items-center gap-2.5 font-medium text-slate-600">
-                  <Smartphone className="size-4 text-[#0f6e56]" /> Mobile Money Auto-Login
-                </span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#0f6e56]">
-                  Instant
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="flex items-center gap-2.5 font-medium text-slate-600">
-                  <Ticket className="size-4 text-[#0f6e56]" /> Cash Vouchers & Print
-                </span>
-                <span className="font-mono text-xs font-bold text-slate-800">A4 / Thermal</span>
-              </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="flex items-center gap-2.5 font-medium text-slate-600">
-                  <Activity className="size-4 text-[#0f6e56]" /> Live Sessions & Telemetry
-                </span>
-                <span className="font-mono text-xs font-bold text-slate-800">MikroTik</span>
+              <div className="mt-4 divide-y divide-white/5 text-sm">
+                <div className="flex items-center justify-between py-3">
+                  <span className="flex items-center gap-2.5 font-medium text-slate-200">
+                    <Smartphone className="size-4 text-[#e8a317]" /> Mobile Money Auto-Login
+                  </span>
+                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
+                    Ready
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-3">
+                  <span className="flex items-center gap-2.5 font-medium text-slate-200">
+                    <Ticket className="size-4 text-[#e8a317]" /> Cash Vouchers & Print
+                  </span>
+                  <span className="font-mono text-xs font-bold text-slate-300">A4 / Thermal</span>
+                </div>
+                <div className="flex items-center justify-between py-3">
+                  <span className="flex items-center gap-2.5 font-medium text-slate-200">
+                    <Activity className="size-4 text-[#e8a317]" /> Live Sessions & Telemetry
+                  </span>
+                  <span className="font-mono text-xs font-bold text-slate-300">MikroTik</span>
+                </div>
               </div>
             </div>
           </div>
