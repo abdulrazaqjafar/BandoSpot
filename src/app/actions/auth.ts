@@ -1,11 +1,14 @@
-﻿"use server";
+"use server";
 
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { compare, hash } from "bcryptjs";
+import { SignJWT, jwtVerify } from "jose";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 import { trialEndsAtFrom } from "@/lib/access";
 import { clearSession, createSession } from "@/lib/auth";
+import { sendLoginOtpEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
@@ -14,14 +17,39 @@ import { fieldErrors, loginSchema, registerSchema } from "@/lib/validators";
 export type AuthState = {
   message?: string;
   errors?: Record<string, string[] | undefined>;
+  otpRequired?: boolean;
+  challengeToken?: string;
+  maskedEmail?: string;
 };
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
+const OTP_TTL_SECONDS = 5 * 60;
 const attemptStore = new Map<string, { count: number; resetAt: number }>();
 
-// Dummy bcrypt hash to prevent user enumeration via response timing attacks
 const DUMMY_HASH = "$2b$12$CwTycUXWue0Thq9StjUM0uJ8d7E2u8Y6V9n9p1Q7G5fR6K8eW1L2m";
+
+function getOtpSecret(): Uint8Array {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!secret || secret.length < 16) {
+    throw new Error("AUTH_SECRET is not configured.");
+  }
+  return new TextEncoder().encode(secret);
+}
+
+function hashOtpCode(userId: string, code: string): string {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "";
+  return createHmac("sha256", secret)
+    .update(`bandospot-otp:${userId}:${code}`)
+    .digest("hex");
+}
+
+function maskEmail(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return email;
+  if (local.length <= 2) return `${local[0] || "*"}***@${domain}`;
+  return `${local.slice(0, 2)}***@${domain}`;
+}
 
 async function getClientKey(identifier: string): Promise<string> {
   const hdrs = await headers();
@@ -193,7 +221,6 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
     where: { email },
   });
 
-  // Always run bcrypt compare to neutralize timing attacks
   const targetHash = user ? user.passwordHash : DUMMY_HASH;
   const passwordValid = await compare(parsed.data.password, targetHash);
 
@@ -203,11 +230,145 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
   }
 
   clearAttempts(rateKey);
-  await createSession(user.id);
 
-  const next = formData.get("next");
+  const otpCode = String(randomInt(100000, 1000000));
+  const otpHash = hashOtpCode(user.id, otpCode);
+  const nextRaw = formData.get("next");
   const destination =
-    typeof next === "string" && next.startsWith("/dashboard") ? next : "/dashboard";
+    typeof nextRaw === "string" && nextRaw.startsWith("/dashboard") ? nextRaw : "/dashboard";
+
+  const sent = await sendLoginOtpEmail({
+    to: user.email,
+    name: user.name,
+    code: otpCode,
+    locale,
+  });
+
+  if (!sent.ok) {
+    return { message: sent.error };
+  }
+
+  const challengeToken = await new SignJWT({
+    sub: user.id,
+    email: user.email,
+    otpHash,
+    next: destination,
+    purpose: "login-2fa",
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(`${OTP_TTL_SECONDS}s`)
+    .sign(getOtpSecret());
+
+  return {
+    otpRequired: true,
+    challengeToken,
+    maskedEmail: maskEmail(user.email),
+  };
+}
+
+export async function verifyLoginOtp(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const locale = await getLocale();
+  const isSw = locale === "sw";
+
+  const challengeToken = String(formData.get("challengeToken") || "").trim();
+  const maskedEmail = String(formData.get("maskedEmail") || "").trim();
+  const code = String(formData.get("code") || "")
+    .replace(/s+/g, "")
+    .trim();
+
+  if (!challengeToken) {
+    return {
+      message: isSw
+        ? "Muda wa uthibitisho umeisha. Tafadhali ingia tena."
+        : "Verification session expired. Please sign in again.",
+    };
+  }
+
+  if (!/^d{6}$/.test(code)) {
+    return {
+      otpRequired: true,
+      challengeToken,
+      maskedEmail,
+      errors: {
+        code: [
+          isSw
+            ? "Ingiza msimbo sahihi wa tarakimu 6."
+            : "Enter a valid 6-digit verification code.",
+        ],
+      },
+    };
+  }
+
+  let payload: {
+    sub?: string;
+    email?: string;
+    otpHash?: string;
+    next?: string;
+    purpose?: string;
+  };
+
+  try {
+    const verified = await jwtVerify(challengeToken, getOtpSecret());
+    payload = verified.payload as typeof payload;
+  } catch {
+    return {
+      message: isSw
+        ? "Msimbo wa uthibitisho umeisha muda wake. Tafadhali ingia tena."
+        : "Your verification code has expired. Please sign in again.",
+    };
+  }
+
+  if (
+    payload.purpose !== "login-2fa" ||
+    !payload.sub ||
+    !payload.email ||
+    !payload.otpHash
+  ) {
+    return {
+      message: isSw
+        ? "Ombi la uthibitisho si sahihi. Tafadhali ingia tena."
+        : "Invalid verification request. Please sign in again.",
+    };
+  }
+
+  const otpRateKey = await getClientKey(`otp:${payload.email}`);
+  if (isRateLimited(otpRateKey)) {
+    return {
+      message: isSw
+        ? "Umekosea msimbo mara nyingi. Tafadhali subiri dakika 15 kisha ingia tena."
+        : "Too many incorrect codes. Please wait 15 minutes and sign in again.",
+    };
+  }
+
+  const candidateHash = hashOtpCode(payload.sub, code);
+  const a = Buffer.from(candidateHash, "hex");
+  const b = Buffer.from(payload.otpHash, "hex");
+  const isMatch = a.length === b.length && timingSafeEqual(a, b);
+
+  if (!isMatch) {
+    recordFailedAttempt(otpRateKey);
+    return {
+      otpRequired: true,
+      challengeToken,
+      maskedEmail,
+      errors: {
+        code: [
+          isSw
+            ? "Msimbo ulioingiza si sahihi. Angalia barua pepe yako na ujaribu tena."
+            : "Incorrect verification code. Check your email and try again.",
+        ],
+      },
+    };
+  }
+
+  clearAttempts(otpRateKey);
+  await createSession(payload.sub);
+
+  const destination =
+    typeof payload.next === "string" && payload.next.startsWith("/dashboard")
+      ? payload.next
+      : "/dashboard";
   redirect(destination);
 }
 
