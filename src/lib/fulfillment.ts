@@ -57,7 +57,8 @@ export function readPortalContext(input: {
   deviceModel: string;
   osName: string;
 }): PortalContext | { error: string } {
-  const macAddress = clean(typeof input.mac === "string" ? input.mac : "", 32);
+  const rawMac = clean(typeof input.mac === "string" ? input.mac : "", 32);
+  const macAddress = rawMac ? rawMac.toUpperCase().replaceAll("-", ":") : null;
   if (!macAddress) return { error: "Router haijatuma anwani ya kifaa." };
   return {
     macAddress,

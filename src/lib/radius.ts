@@ -41,7 +41,7 @@ async function authenticate(request: Request, body: unknown) {
 }
 
 function macOf(body: unknown) {
-  const mac = radiusAttribute(body, "Calling-Station-Id")?.toUpperCase() ?? "";
+  const mac = (radiusAttribute(body, "Calling-Station-Id")?.toUpperCase() ?? "").replaceAll("-", ":");
   if (!mac || mac.length > 32) return null;
   return mac;
 }
