@@ -48,6 +48,7 @@ export function PortalScreen({
   const [pending, setPending] = useState(false);
   const [login, setLogin] = useState<HotspotLogin | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const submittedActionRef = useRef<string | null>(null);
   const locale = useLocale();
   const copy = messages(locale).portal;
 
@@ -73,10 +74,7 @@ export function PortalScreen({
         if (raw) {
           setSavedRouter(JSON.parse(raw) as RouterHints);
         } else {
-          setSavedRouter((prev) => ({
-            ...prev,
-            linkLogin: prev.linkLogin || "http://wifi.bandospot.net/login",
-          }));
+          setSavedRouter((prev) => prev);
         }
       } catch {}
     }
@@ -84,23 +82,20 @@ export function PortalScreen({
 
   useEffect(() => {
     if (!login) return;
+    const key = `${login.action ?? ""}|${login.username}|${login.redirectUrl ?? ""}`;
     const connectNow = () => {
+      if (submittedActionRef.current === key) return;
       if (formRef.current && login.action) {
+        submittedActionRef.current = key;
         formRef.current.submit();
       } else if (login.redirectUrl) {
+        submittedActionRef.current = key;
         window.location.assign(login.redirectUrl);
       }
     };
-    const timer = window.setTimeout(connectNow, 250);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") connectNow();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("focus", connectNow);
+    const timer = window.setTimeout(connectNow, 300);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("focus", connectNow);
     };
   }, [login]);
 
@@ -438,12 +433,27 @@ export function PortalScreen({
             {login.chapChallenge ? (
               <input type="hidden" name="chap-challenge" value={login.chapChallenge} />
             ) : null}
-            <a
-              href={login.redirectUrl}
-              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.55)]"
-            >
-              {copy.connectWifi}
-            </a>
+            <div className="flex flex-col gap-2">
+              {login.action ? (
+                <button
+                  type="submit"
+                  onClick={() => {
+                    submittedActionRef.current = null;
+                  }}
+                  className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.55)]"
+                >
+                  {copy.connectWifi}
+                </button>
+              ) : null}
+              {login.redirectUrl ? (
+                <a
+                  href={login.redirectUrl}
+                  className="inline-flex h-11 w-full items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-xs font-bold text-slate-700"
+                >
+                  {login.action ? "Open direct login link" : copy.connectWifi}
+                </a>
+              ) : null}
+            </div>
           </form>
         ) : null}
 
