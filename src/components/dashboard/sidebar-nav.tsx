@@ -105,13 +105,13 @@ export function SidebarNav({
               href={link.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+              className={`relative flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
                 active
-                  ? "bg-white/14 font-semibold text-white"
-                  : "text-white/75 hover:bg-white/8 hover:text-white"
+                  ? "bg-white/12 font-semibold text-white shadow-[inset_3px_0_0_#e8a317]"
+                  : "text-white/72 hover:bg-white/8 hover:text-white"
               }`}
             >
-              <Icon className="size-4 shrink-0 text-[#e8a317]" />
+              <Icon className={`size-4 shrink-0 ${active ? "text-[#e8a317]" : "text-white/55"}`} />
               <span className="truncate">{link.label}</span>
               <PendingMark />
             </Link>

@@ -8,6 +8,7 @@ import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
 import { salesSiteFilter } from "@/lib/sales-scope";
+import { PageHeader } from "@/components/ui/page-header";
 
 async function SitesPanel() {
   const user = await requireUser();
@@ -23,10 +24,11 @@ async function SitesPanel() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{t.sitesTitle}</h1>
-        <p className="mt-1 text-sm text-[#243833]">{owner ? t.sitesOwner : t.sitesCashier}</p>
-      </div>
+      <PageHeader
+        eyebrow="BandoSpot"
+        title={t.sitesTitle}
+        description={owner ? t.sitesOwner : t.sitesCashier}
+      />
 
       {denied ? (
         <p className="rounded-xl bg-[#f8e8e8] px-4 py-3 text-sm text-[#9b2c2c]">{denied}</p>

@@ -202,9 +202,9 @@ export function PortalScreen({
           <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
             <div className="min-w-0">
               <p className="text-[11px] font-bold tracking-[0.14em] text-[#0f6e56] uppercase">
-                Captive Gateway
+                BandoSpot
               </p>
-              <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[26px]">
+              <h1 className="mt-1 truncate text-2xl font-extrabold tracking-tight text-[#10231f] sm:text-[26px]">
                 {siteName}
               </h1>
               {deviceLabel ? (
@@ -217,7 +217,7 @@ export function PortalScreen({
 
             <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-emerald-600/20 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Ready
+              {locale === "sw" ? "Tayari" : "Ready"}
             </span>
           </div>
         </header>

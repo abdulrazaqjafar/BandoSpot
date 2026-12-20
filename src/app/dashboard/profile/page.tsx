@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
+import { PageHeader } from "@/components/ui/page-header";
 
 async function ProfilePanel() {
   const user = await requireUser();
@@ -22,10 +23,7 @@ async function ProfilePanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{copy.title}</h1>
-        <p className="mt-1 text-sm text-[#243833]">{copy.body}</p>
-      </div>
+      <PageHeader eyebrow="BandoSpot" title={copy.title} description={copy.body} />
       <section className="panel p-5">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>

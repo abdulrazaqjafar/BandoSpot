@@ -58,12 +58,12 @@ export function PackagesCatalogView({
       {/* Header bar: CATALOG / Packages + Site filter + New package button */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#0f6e56]">
-            Catalog
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">{isSw ? "Vifurushi" : "Packages"}</h1>
-          <p className="mt-1 text-sm text-[#3e524c]">
-            Hotspot plans priced in TZS with duration and MikroTik speed limits.
+          <p className="page-eyebrow">BandoSpot</p>
+          <h1 className="page-title">{isSw ? "Vifurushi" : "Packages"}</h1>
+          <p className="page-desc">
+            {isSw
+              ? "Vifurushi vya hotspot kwa TZS, muda, na mipaka ya kasi ya MikroTik."
+              : "Hotspot plans priced in TZS with duration and MikroTik speed limits."}
           </p>
         </div>
 

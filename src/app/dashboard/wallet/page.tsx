@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 import { snippeWebhookUrl } from "@/lib/snippe";
 import { WalletClient } from "@/components/wallet/wallet-client";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default async function WalletPage() {
   const user = await requireOwner();
@@ -82,16 +83,15 @@ export default async function WalletPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#10231f]">
-          {isSw ? "Pochi ya Mmiliki & Malipo (Wallet)" : "Owner Wallet & Payouts"}
-        </h1>
-        <p className="mt-1 text-sm text-[#10231f]/70">
-          {isSw
-            ? "Fuatilia mapato ya mauzo ya vocha za mtandaoni (Snippe), chagua akaunti ya kupokea malipo, na utoe pesa zako."
-            : "Track online Snippe voucher earnings, choose how you receive payments, and withdraw your balance."}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="BandoSpot"
+        title={isSw ? "Pochi na malipo" : "Wallet and payouts"}
+        description={
+          isSw
+            ? "Fuatilia mapato ya vocha za mtandaoni, chagua akaunti ya kupokea, kisha toa pesa."
+            : "Track online voucher earnings, choose how you receive payments, and withdraw your balance."
+        }
+      />
 
       {/* Kadi za Muhtasari wa Fedha */}
       <div className="grid gap-4 sm:grid-cols-3">

@@ -14,10 +14,11 @@ import { PaymentStatus, Role, VoucherStatus } from "@prisma/client";
 
 const ONLINE_MS = 5 * 60 * 1000;
 
+export const instant = false;
+
 async function OverviewPanel() {
   const user = await requireUser();
   const locale = await getLocale();
-  const isSw = locale === "sw";
   const t = messages(locale);
   const owner = isOwner(user.role);
   const isCashier = user.role === Role.SITE_CASHIER;
@@ -145,88 +146,83 @@ async function OverviewPanel() {
   }
   const topPackages = Array.from(pkgMap.values()).sort((a, b) => b.revenue - a.revenue).slice(0, 4);
 
+  const o = t.overview;
+
   return (
-    <div className="flex flex-col gap-5 sm:gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#10231f]/10 pb-4">
+    <div className="flex flex-col gap-6 sm:gap-7">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#0f6e56]">
-            Operations Overview \u00B7 {user.organizationName}
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#10231f]">{isSw ? "Takwimu" : "Analytics"}</h1>
-          <p className="mt-0.5 text-sm text-[#3e524c]">
-            {owner
-              ? "Revenue, live sessions, and voucher performance across your hotspot network."
-              : t.overview.cashier}
-          </p>
+          <p className="page-eyebrow">{o.ops(user.organizationName)}</p>
+          <h1 className="page-title">{o.analytics}</h1>
+          <p className="page-desc">{owner ? o.ownerBody : o.cashier}</p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-[#3e524c]">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e7f5ef] px-3 py-1 font-semibold text-[#0c5a47]">
-            <Radio className="size-3.5" /> {siteCount} {siteCount === 1 ? "Site" : "Sites"}
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e7f5ef] px-3 py-1 text-xs font-semibold text-[#0c5a47]">
+          <Radio className="size-3.5" /> {siteCount} {o.sites}
+        </span>
       </div>
 
       <AiHealthBanner report={report} />
 
-      {/* 4 Top KPI Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="panel flex flex-col justify-between p-4 sm:p-5">
+        <div className="kpi">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-              Successful Payments
+              {o.payments}
             </span>
-            <CreditCard className="size-4 text-[#0f6e56]" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e7f5ef] text-[#0f6e56]">
+              <CreditCard className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#10231f]">
+          <p className="font-mono text-2xl font-bold tabular-nums text-[#10231f]">
             TSh {totalRevenueTzs.toLocaleString()}
           </p>
-          <p className="mt-1 text-xs text-[#3e524c]">{isSw ? "Jumla ya mapato" : "Total revenue"}</p>
+          <p className="text-xs text-[#3e524c]">{o.totalRevenue}</p>
         </div>
 
-        <Link href="/dashboard/devices" className="panel group flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 sm:p-5">
+        <Link href="/dashboard/devices" className="kpi group transition hover:border-[#0f6e56]/35">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-              RADIUS Sessions Now
+              {o.sessionsNow}
             </span>
-            <Users className="size-4 text-[#0f6e56]" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e7f5ef] text-[#0f6e56]">
+              <Users className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#10231f]">
-            {activeSessionsNow}
-          </p>
-          <p className="mt-1 flex items-center justify-between text-xs text-[#3e524c]">
-            <span>{isSw ? "Waliopo hewani" : "Active online"}</span>
+          <p className="font-mono text-2xl font-bold tabular-nums text-[#10231f]">{activeSessionsNow}</p>
+          <p className="flex items-center justify-between text-xs text-[#3e524c]">
+            <span>{o.activeOnline}</span>
             <ArrowUpRight className="size-3.5 text-[#3e524c]/60 group-hover:text-[#0f6e56]" />
           </p>
         </Link>
 
-        <Link href="/dashboard/vouchers" className="panel group flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 sm:p-5">
+        <Link href="/dashboard/vouchers" className="kpi group transition hover:border-[#0f6e56]/35">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-              Sold + Active Codes
+              {o.soldCodes}
             </span>
-            <Ticket className="size-4 text-[#0f6e56]" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e7f5ef] text-[#0f6e56]">
+              <Ticket className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#10231f]">
-            {soldActiveCount}
-          </p>
-          <p className="mt-1 flex items-center justify-between text-xs text-[#3e524c]">
-            <span>{isSw ? "Vocha zilizouzwa" : "Vouchers sold"}</span>
+          <p className="font-mono text-2xl font-bold tabular-nums text-[#10231f]">{soldActiveCount}</p>
+          <p className="flex items-center justify-between text-xs text-[#3e524c]">
+            <span>{o.vouchersSold}</span>
             <ArrowUpRight className="size-3.5 text-[#3e524c]/60 group-hover:text-[#0f6e56]" />
           </p>
         </Link>
 
-        <Link href="/dashboard/vouchers" className="panel group flex flex-col justify-between p-4 transition-all hover:border-[#0f6e56]/40 sm:p-5">
+        <Link href="/dashboard/vouchers" className="kpi group transition hover:border-[#0f6e56]/35">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-              Ready to Print / Sell
+              {o.readyPrint}
             </span>
-            <BarChart3 className="size-4 text-[#0f6e56]" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e7f5ef] text-[#0f6e56]">
+              <BarChart3 className="size-4" />
+            </span>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#10231f]">
-            {unusedStockCount}
-          </p>
-          <p className="mt-1 flex items-center justify-between text-xs text-[#3e524c]">
-            <span>{isSw ? "Akiba isiyotumika" : "Unused stock"}</span>
+          <p className="font-mono text-2xl font-bold tabular-nums text-[#10231f]">{unusedStockCount}</p>
+          <p className="flex items-center justify-between text-xs text-[#3e524c]">
+            <span>{o.unusedStock}</span>
             <ArrowUpRight className="size-3.5 text-[#3e524c]/60 group-hover:text-[#0f6e56]" />
           </p>
         </Link>
@@ -237,11 +233,11 @@ async function OverviewPanel() {
         <section className="panel p-5 lg:col-span-8">
           <div className="mb-4 flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Mwenendo wa mapato" : "Revenue trend"}</h2>
-              <p className="text-xs text-[#3e524c]">{isSw ? "Mapato ya kila siku ? siku 30 zilizopita" : "Daily income ? last 30 days"}</p>
+              <h2 className="text-base font-bold text-[#10231f]">{o.revenueTrend}</h2>
+              <p className="text-xs text-[#3e524c]">{o.dailyIncome}</p>
             </div>
             <span className="font-mono text-xs font-semibold text-[#0f6e56]">
-              TSh {last30Revenue.toLocaleString()} total
+              TSh {last30Revenue.toLocaleString()} {o.total}
             </span>
           </div>
           <div className="flex h-44 items-end gap-1 rounded-xl border border-[#10231f]/8 bg-[#faf9f6] p-3">
@@ -267,12 +263,12 @@ async function OverviewPanel() {
 
         <section className="panel flex flex-col justify-between p-5 lg:col-span-4">
           <div>
-            <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Vifurushi bora" : "Top packages"}</h2>
-            <p className="text-xs text-[#3e524c]">{isSw ? "Vinavyouzwa zaidi kwa mapato" : "Best sellers by revenue"}</p>
+            <h2 className="text-base font-bold text-[#10231f]">{o.topPackages}</h2>
+            <p className="text-xs text-[#3e524c]">{o.bestSellers}</p>
           </div>
           {topPackages.length === 0 ? (
             <div className="my-6 rounded-xl border border-dashed border-[#10231f]/15 bg-[#faf9f6] p-4 text-center text-xs text-[#3e524c]">
-              No sales yet. Generate cash stock or wait for portal payments.
+              {o.noSales}
             </div>
           ) : (
             <ul className="my-4 flex flex-col gap-2.5">
@@ -280,7 +276,7 @@ async function OverviewPanel() {
                 <li key={pkg.name} className="flex items-center justify-between rounded-xl bg-[#f7f4ee] px-3 py-2.5 text-xs">
                   <div>
                     <p className="font-semibold text-[#10231f]">{pkg.name}</p>
-                    <p className="text-[#3e524c]">{pkg.count} sold</p>
+                    <p className="text-[#3e524c]">{pkg.count} {o.sold}</p>
                   </div>
                   <span className="font-mono font-bold text-[#0f6e56]">
                     TSh {pkg.revenue.toLocaleString()}
@@ -293,7 +289,7 @@ async function OverviewPanel() {
             href="/dashboard/packages"
             className="text-xs font-semibold text-[#0f6e56] hover:underline"
           >
-            Manage packages \u2192
+            {o.managePackages} {"\u2192"}
           </Link>
         </section>
       </div>
@@ -305,9 +301,9 @@ async function OverviewPanel() {
             <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#e7f5ef] text-[#0f6e56]">
               <Ticket className="size-4" />
             </div>
-            <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Vocha za taslimu" : "Cash vouchers"}</h2>
+            <h2 className="text-base font-bold text-[#10231f]">{o.cashVouchers}</h2>
             <p className="mt-1 text-xs leading-relaxed text-[#3e524c]">
-              Generate unused stock and print A4 / thermal cut sheets for counter sales.
+              {o.cashVouchersBody}
             </p>
           </div>
           <div>
@@ -315,7 +311,7 @@ async function OverviewPanel() {
               href="/dashboard/vouchers"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f6e56] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0c5a47]"
             >
-              Open generator
+              {o.openGenerator}
             </Link>
           </div>
         </div>
@@ -325,9 +321,9 @@ async function OverviewPanel() {
             <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#e7f5ef] text-[#0f6e56]">
               <Router className="size-4" />
             </div>
-            <h2 className="text-base font-bold text-[#10231f]">{isSw ? "Mipangilio ya router" : "Router setup"}</h2>
+            <h2 className="text-base font-bold text-[#10231f]">{o.routerSetup}</h2>
             <p className="mt-1 text-xs leading-relaxed text-[#3e524c]">
-              Provision MikroTik Hotspot, walled garden, and RADIUS from one script.
+              {o.routerSetupBody}
             </p>
           </div>
           <div>
@@ -335,20 +331,19 @@ async function OverviewPanel() {
               href="/dashboard/sites"
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#10231f]/20 bg-white px-4 py-2 text-xs font-semibold text-[#10231f] transition hover:bg-[#f7f4ee]"
             >
-              Open Router Setup
+              {o.openSetup}
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Live User Analytics (Speed, Muda Uliosalia, Umbali & Ondoa Access) */}
       <section className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-base font-bold text-[#10231f]">
-            <Wifi className="size-4 text-[#0f6e56]" /> Live User Analytics (Kasi & Umbali)
+            <Wifi className="size-4 text-[#0f6e56]" /> {o.liveAnalytics}
           </h2>
           <Link href="/dashboard/devices" className="text-xs font-semibold text-[#0f6e56] hover:underline">
-            Ona wote \u2192
+            {o.seeAll} {"\u2192"}
           </Link>
         </div>
         <LiveAnalyticsPanel initialItems={liveItems} compact />

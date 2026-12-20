@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 import { ui } from "@/lib/ui-copy";
+import { PageHeader } from "@/components/ui/page-header";
 
 const ONLINE_MS = 5 * 60 * 1000;
 
@@ -45,16 +46,11 @@ async function DevicesPanel() {
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#10231f] sm:text-2xl">
-          {t.devicesTitle}
-        </h1>
-        <p className="mt-1 text-sm text-[#243833]">
-          {owner
-            ? "Fuatilia kasi ya sasa (Download/Upload), hali ya matumizi, na umbali wa kila mtumiaji."
-            : t.devicesCashier}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="BandoSpot"
+        title={t.devicesTitle}
+        description={owner ? t.devicesOwner : t.devicesCashier}
+      />
       <LiveAnalyticsPanel initialItems={initialItems} />
     </div>
   );

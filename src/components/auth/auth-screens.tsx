@@ -34,7 +34,7 @@ function AuthShell({
       ];
 
   return (
-    <main className="grid min-h-screen bg-[#f4f7f5] text-slate-900 lg:grid-cols-[0.95fr_1.05fr]">
+    <main className="grid min-h-screen bg-[#f4f1ea] text-[#10231f] lg:grid-cols-[0.95fr_1.05fr]">
       {/* Left Executive Brand Panel */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-[#0c2d26] px-10 py-10 text-white lg:flex">
         <div
@@ -91,7 +91,7 @@ function AuthShell({
 
       {/* Right Form Container */}
       <section className="flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-10">
-        <div className="mx-auto w-full max-w-md rounded-3xl border border-slate-900/10 bg-white p-6 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] sm:p-8">
+        <div className="mx-auto w-full max-w-md rounded-3xl border border-[#10231f]/10 bg-white p-6 shadow-[0_24px_60px_-24px_rgba(16,35,31,0.16)] sm:p-8">
           <div className="mb-6 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <Link
               href="/"

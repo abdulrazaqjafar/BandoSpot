@@ -9,6 +9,7 @@ import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
 import { canManageSiteSales, salesSiteFilter } from "@/lib/sales-scope";
 import { summarizeSales, type SalesMethod } from "@/lib/sales-report";
+import { PageHeader } from "@/components/ui/page-header";
 
 function methodOf(value: string | undefined): SalesMethod {
   if (value === "cash" || value === "online") return value;
@@ -118,12 +119,11 @@ async function SalesPanel({
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#10231f] sm:text-2xl">
-          {t.salesTitle}
-        </h1>
-        <p className="mt-1 text-sm text-[#243833]">{owner ? t.salesOwner : t.salesCashier}</p>
-      </div>
+      <PageHeader
+        eyebrow="BandoSpot"
+        title={t.salesTitle}
+        description={owner ? t.salesOwner : t.salesCashier}
+      />
 
       <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {methods.map((item) => (

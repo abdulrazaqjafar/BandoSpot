@@ -8,6 +8,7 @@ import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { runLiveDiagnostic } from "@/app/actions/ai-insights";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 
 function gaugeColor(percent: number, pressured: boolean) {
   if (percent >= 100) return "bg-[#9b2c2c]";
@@ -25,15 +26,16 @@ async function InsightsPanel() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{t.nav.insights}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#243833]">{report.summary}</p>
-        </div>
-        <form action={runLiveDiagnostic}>
-          <Button type="submit">{t.ai.run}</Button>
-        </form>
-      </div>
+      <PageHeader
+        eyebrow="BandoSpot"
+        title={t.nav.insights}
+        description={report.summary}
+        actions={
+          <form action={runLiveDiagnostic}>
+            <Button type="submit">{t.ai.run}</Button>
+          </form>
+        }
+      />
 
       {report.gauges.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[#10231f]/20 bg-white px-5 py-8 text-sm text-[#243833]">

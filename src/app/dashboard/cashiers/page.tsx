@@ -8,6 +8,7 @@ import { requireOwner } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
+import { PageHeader } from "@/components/ui/page-header";
 
 async function CashiersPanel() {
   const user = await requireOwner();
@@ -30,10 +31,7 @@ async function CashiersPanel() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{t.cashiersTitle}</h1>
-        <p className="mt-1 text-sm text-[#243833]">{t.cashiersBody}</p>
-      </div>
+      <PageHeader eyebrow="BandoSpot" title={t.cashiersTitle} description={t.cashiersBody} />
       {denied ? (
         <p className="rounded-xl bg-[#f8e8e8] px-4 py-3 text-sm text-[#9b2c2c]">{denied}</p>
       ) : null}

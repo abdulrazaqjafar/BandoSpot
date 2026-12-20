@@ -4,14 +4,11 @@ import {
   Activity,
   ArrowRight,
   Check,
-  Cpu,
   HelpCircle,
-  Layers,
   MapPin,
   Router,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Terminal,
   Ticket,
   Users,
@@ -150,7 +147,7 @@ async function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
+    <div className="min-h-screen bg-[#f4f1ea] text-[#10231f]">
       <div className="relative w-full overflow-hidden bg-[#071713] text-white">
         {/* Background Landscape Image */}
         <div className="pointer-events-none absolute inset-0 z-0">
@@ -181,7 +178,7 @@ async function HomePage() {
               <a href="#features" className="transition hover:text-emerald-300">
                 {isSw ? "Vipengele" : "Features"}
               </a>
-              <a href="#how" className="transition hover:text-emerald-300">
+              <a href="#how-it-works" className="transition hover:text-emerald-300">
                 {isSw ? "Mwongozo" : "How It Works"}
               </a>
               <a href="#vifaa" className="transition hover:text-emerald-300">
@@ -191,7 +188,7 @@ async function HomePage() {
                 {isSw ? "Vifurushi & Bei" : "Pricing"}
               </a>
               <a href="#faq" className="transition hover:text-emerald-300">
-                FAQ
+                {isSw ? "Maswali" : "FAQ"}
               </a>
             </nav>
 
@@ -254,21 +251,21 @@ async function HomePage() {
             <div className="mt-3 divide-y divide-white/10 text-xs sm:mt-4 sm:text-sm">
               <div className="flex items-center justify-between py-2.5 sm:py-3">
                 <span className="flex items-center gap-2 font-medium text-slate-100 sm:gap-2.5">
-                  <Smartphone className="size-4 text-emerald-300" /> Mobile Money Auto-Login
+                    <Smartphone className="size-4 text-emerald-300" /> {isSw ? "Kuingia baada ya malipo ya simu" : "Mobile money auto-login"}
                 </span>
                 <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 sm:text-xs">
-                  Ready
+                  {home.ready}
                 </span>
               </div>
               <div className="flex items-center justify-between py-2.5 sm:py-3">
                 <span className="flex items-center gap-2 font-medium text-slate-100 sm:gap-2.5">
-                  <Ticket className="size-4 text-emerald-300" /> Cash Vouchers & Print
+                  <Ticket className="size-4 text-emerald-300" /> {isSw ? "Vocha za taslimu na uchapishaji" : "Cash vouchers and print"}
                 </span>
                 <span className="font-mono text-[11px] font-bold text-slate-200 sm:text-xs">A4 / Thermal</span>
               </div>
               <div className="flex items-center justify-between py-2.5 sm:py-3">
                 <span className="flex items-center gap-2 font-medium text-slate-100 sm:gap-2.5">
-                  <Activity className="size-4 text-emerald-300" /> Live Sessions & Telemetry
+                  <Activity className="size-4 text-emerald-300" /> {isSw ? "Vikao hai na telemetry" : "Live sessions and telemetry"}
                 </span>
                 <span className="font-mono text-[11px] font-bold text-slate-200 sm:text-xs">MikroTik</span>
               </div>
@@ -345,7 +342,7 @@ async function HomePage() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-6">
+        <section id="vifaa" className="flex flex-col gap-6">
           <div>
             <p className="text-xs font-bold tracking-widest text-[#0f6e56] uppercase">
               {isSw ? "Vifaa Vinavyoungwa Mkono" : "Hardware Compatibility"}
@@ -472,8 +469,9 @@ async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
-        BandoSpot Hotspot Platform \u00B7 Dar es Salaam
+      <footer className="border-t border-[#10231f]/10 bg-[#10231f] py-10 text-center text-xs text-[#f4f1ea]/70">
+        <p className="text-sm font-semibold text-white">BandoSpot</p>
+        <p className="mt-1">{isSw ? "Jukwaa la hotspot · Dar es Salaam" : "Hotspot platform · Dar es Salaam"}</p>
       </footer>
     </div>
   );

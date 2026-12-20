@@ -9,6 +9,7 @@ import { formatWhen } from "@/lib/packages";
 import { billingView, formatPlanPrice, formatTrialRemaining, SAAS_PLANS, siteLimitFor } from "@/lib/plans";
 import { prisma } from "@/lib/prisma";
 import { ui } from "@/lib/ui-copy";
+import { PageHeader } from "@/components/ui/page-header";
 
 function planLabel(plan: SubscriptionPlan | null, fallback: string) {
   return SAAS_PLANS.find((item) => item.id === plan)?.name ?? fallback;
@@ -42,10 +43,7 @@ async function BillingPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#10231f]">{t.billing.title}</h1>
-        <p className="mt-1 text-sm font-medium text-[#3e524c]">{t.billing.body}</p>
-      </div>
+      <PageHeader eyebrow="BandoSpot" title={t.billing.title} description={t.billing.body} />
       <section className={`rounded-2xl px-5 py-4 ${tone}`}>
         <p className="text-xs font-semibold uppercase tracking-wide">{view.kind}</p>
         {view.kind === "TRIAL" ? (
