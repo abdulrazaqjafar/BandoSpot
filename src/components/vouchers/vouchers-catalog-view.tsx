@@ -7,6 +7,33 @@ import { useLocale } from "@/components/locale-provider";
 import { GenerateVouchersForm } from "@/components/vouchers/generate-vouchers-form";
 import { ui } from "@/lib/ui-copy";
 
+function voucherCopy(locale: "en" | "sw", dash: ReturnType<typeof ui>["dash"], forms: ReturnType<typeof ui>["forms"]) {
+  const isSw = locale === "sw";
+  return {
+    readySell: isSw ? "Tayari kuuzwa" : "Ready to sell",
+    unusedStock: isSw ? "Akiba isiyotumika" : "Unused stock",
+    activeCodes: isSw ? "Namba zinazoendelea" : "Active codes",
+    running: isSw ? "Zinatumika sasa" : "Currently running",
+    expired: isSw ? "Zimeisha" : "Expired",
+    completed: isSw ? "Vikao vilivyokamilika" : "Completed sessions",
+    codesTitle: isSw ? "Namba za vocha" : "Voucher codes",
+    codesHint: isSw
+      ? "Tafuta namba, angalia hali, au nakili vocha moja kwa moja."
+      : "Search codes, check status, or copy a voucher.",
+    searchPlaceholder: isSw ? "Tafuta namba..." : "Search code...",
+    noMatch: isSw ? "Hakuna vocha zinazolingana na vichujio." : "No vouchers match the selected filters.",
+    codeCol: isSw ? "Namba" : "Code",
+    packageCol: forms.package,
+    channelCol: isSw ? "Njia" : "Channel",
+    statusCol: dash.status,
+    expiresCol: isSw ? "Inaisha" : "Expires",
+    copyCol: isSw ? "Nakili" : "Copy",
+    copied: isSw ? "Imenakiliwa" : "Copied",
+    printHint: isSw ? "Karatasi za vocha za A4 na thermal." : "Printable A4 and thermal voucher sheets.",
+    allStatus: isSw ? "Hali zote" : "All status",
+  };
+}
+
 export type VoucherSiteOption = {
   id: string;
   name: string;
@@ -68,7 +95,9 @@ export function VouchersCatalogView({
   };
 }) {
   const locale = useLocale();
+  const dash = ui(locale).dash;
   const forms = ui(locale).forms;
+  const vc = voucherCopy(locale, dash, forms);
   const [showGenerator, setShowGenerator] = useState(true);
   const [siteFilter, setSiteFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -102,8 +131,8 @@ export function VouchersCatalogView({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="page-eyebrow">BandoSpot</p>
-          <h1 className="page-title">{locale === "sw" ? "Vocha" : "Vouchers"}</h1>
-          <p className="mt-1 text-sm text-[#3e524c]">{copy.subtitle}</p>
+          <h1 className="page-title">{dash.vouchersTitle}</h1>
+          <p className="page-desc">{copy.subtitle}</p>
         </div>
 
         <button
@@ -121,24 +150,24 @@ export function VouchersCatalogView({
       <div className="grid grid-cols-3 gap-3">
         <div className="panel p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-            {locale === "sw" ? "Tayari kuuzwa" : "Ready to sell"}
+            {vc.readySell}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold text-[#0f6e56]">{counts.unused}</p>
-          <p className="mt-0.5 text-xs text-[#3e524c]">{locale === "sw" ? "Akiba isiyotumika" : "Unused stock"}</p>
+          <p className="mt-0.5 text-xs text-[#3e524c]">{vc.unusedStock}</p>
         </div>
         <div className="panel p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-            {locale === "sw" ? "Namba zinazoendelea" : "Active codes"}
+            {vc.activeCodes}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold text-[#10231f]">{counts.active}</p>
-          <p className="mt-0.5 text-xs text-[#3e524c]">{locale === "sw" ? "Zinatumika sasa" : "Currently running"}</p>
+          <p className="mt-0.5 text-xs text-[#3e524c]">{vc.running}</p>
         </div>
         <div className="panel p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#3e524c]">
-            {locale === "sw" ? "Zimeisha" : "Expired"}
+            {vc.expired}
           </p>
           <p className="mt-1.5 font-mono text-2xl font-bold text-[#3e524c]">{counts.expired}</p>
-          <p className="mt-0.5 text-xs text-[#3e524c]">{locale === "sw" ? "Vikao vilivyokamilika" : "Completed sessions"}</p>
+          <p className="mt-0.5 text-xs text-[#3e524c]">{vc.completed}</p>
         </div>
       </div>
 
@@ -180,13 +209,9 @@ export function VouchersCatalogView({
         <div className="flex flex-col gap-3 border-b border-[#10231f]/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-[#10231f]">
-              {locale === "sw" ? "Namba za vocha" : "Voucher codes"} ({filteredVouchers.length})
+              {vc.codesTitle} ({filteredVouchers.length})
             </h2>
-            <p className="text-xs text-[#3e524c]">
-              {locale === "sw"
-                ? "Tafuta namba, angalia hali, au nakili vocha moja kwa moja."
-                : "Search codes, check status, or copy a voucher."}
-            </p>
+            <p className="text-xs text-[#3e524c]">{vc.codesHint}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
@@ -195,7 +220,7 @@ export function VouchersCatalogView({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={locale === "sw" ? "Tafuta namba..." : "Search code..."}
+                placeholder={vc.searchPlaceholder}
                 className="h-9 rounded-xl border border-[#10231f]/15 bg-white pr-3 pl-8 text-xs text-[#10231f]"
               />
             </div>
@@ -204,7 +229,7 @@ export function VouchersCatalogView({
               onChange={(e) => setSiteFilter(e.target.value)}
               className="h-9 rounded-xl border border-[#10231f]/15 bg-white px-2.5 text-xs text-[#10231f]"
             >
-              <option value="ALL">{locale === "sw" ? "Site zote" : "All sites"}</option>
+              <option value="ALL">{dash.allSites}</option>
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -216,7 +241,7 @@ export function VouchersCatalogView({
               onChange={(e) => setStatusFilter(e.target.value)}
               className="h-9 rounded-xl border border-[#10231f]/15 bg-white px-2.5 text-xs text-[#10231f]"
             >
-              <option value="ALL">{locale === "sw" ? "Hali zote" : "All status"}</option>
+              <option value="ALL">{vc.allStatus}</option>
               <option value="UNUSED">UNUSED</option>
               <option value="ACTIVE">ACTIVE</option>
               <option value="EXPIRED">EXPIRED</option>
@@ -227,20 +252,20 @@ export function VouchersCatalogView({
 
         {filteredVouchers.length === 0 ? (
           <div className="px-5 py-10 text-center text-sm text-[#3e524c]">
-            {locale === "sw" ? "Hakuna vocha zinazolingana na vichujio." : "No vouchers match the selected filters."}
+            {vc.noMatch}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#10231f]/10 bg-[#faf9f6] text-xs font-semibold text-[#3e524c]">
                 <tr>
-                  <th className="px-5 py-3">{locale === "sw" ? "Namba" : "Code"}</th>
-                  <th className="px-4 py-3">{locale === "sw" ? "Kifurushi" : "Package"}</th>
-                  <th className="px-4 py-3">Site</th>
-                  <th className="px-4 py-3">{locale === "sw" ? "Njia" : "Channel"}</th>
-                  <th className="px-4 py-3">{locale === "sw" ? "Hali" : "Status"}</th>
-                  <th className="px-4 py-3">{locale === "sw" ? "Inaisha" : "Expires"}</th>
-                  <th className="px-5 py-3 text-right">{locale === "sw" ? "Nakili" : "Copy"}</th>
+                  <th className="px-5 py-3">{vc.codeCol}</th>
+                  <th className="px-4 py-3">{vc.packageCol}</th>
+                  <th className="px-4 py-3">{dash.site}</th>
+                  <th className="px-4 py-3">{vc.channelCol}</th>
+                  <th className="px-4 py-3">{vc.statusCol}</th>
+                  <th className="px-4 py-3">{vc.expiresCol}</th>
+                  <th className="px-5 py-3 text-right">{vc.copyCol}</th>
                 </tr>
               </thead>
               <tbody>
@@ -278,11 +303,11 @@ export function VouchersCatalogView({
                         >
                           {copiedCode === v.code ? (
                             <>
-                              <Check className="size-3.5 text-[#0f6e56]" /> {locale === "sw" ? "Imenakiliwa" : "Copied"}
+                              <Check className="size-3.5 text-[#0f6e56]" /> {vc.copied}
                             </>
                           ) : (
                             <>
-                              <Copy className="size-3.5" /> {locale === "sw" ? "Nakili" : "Copy"}
+                              <Copy className="size-3.5" /> {vc.copyCol}
                             </>
                           )}
                         </button>
@@ -301,7 +326,7 @@ export function VouchersCatalogView({
         <div className="border-b border-[#10231f]/10 px-5 py-4">
           <h2 className="text-base font-bold text-[#10231f]">{copy.cashBatches}</h2>
           <p className="text-xs text-[#3e524c]">
-            {locale === "sw" ? "Karatasi za vocha za A4 na thermal." : "Printable A4 and thermal voucher sheets."}
+            {vc.printHint}
           </p>
         </div>
         {batches.length === 0 ? (

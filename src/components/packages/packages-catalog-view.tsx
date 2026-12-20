@@ -1,15 +1,15 @@
 "use client";
 
-import { useLocale } from "@/components/locale-provider";
-
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { updatePackage } from "@/app/actions/packages";
+import { useLocale } from "@/components/locale-provider";
 import {
   CustomPackageForm,
   DeletePackageButton,
   PresetPackageForm,
 } from "@/components/packages/package-forms";
+import { ui } from "@/lib/ui-copy";
 
 export type PackageTableItem = {
   id: string;
@@ -40,10 +40,12 @@ export function PackagesCatalogView({
     noPackages: string;
     printedKeep: string;
     sitePrompt: string;
+    packagesBody: string;
   };
 }) {
   const locale = useLocale();
-  const isSw = locale === "sw";
+  const dash = ui(locale).dash;
+  const forms = ui(locale).forms;
   const [siteFilter, setSiteFilter] = useState("ALL");
   const [showNew, setShowNew] = useState(false);
   const [editingPkg, setEditingPkg] = useState<PackageTableItem | null>(null);
@@ -55,26 +57,21 @@ export function PackagesCatalogView({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header bar: CATALOG / Packages + Site filter + New package button */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="page-eyebrow">BandoSpot</p>
-          <h1 className="page-title">{isSw ? "Vifurushi" : "Packages"}</h1>
-          <p className="page-desc">
-            {isSw
-              ? "Vifurushi vya hotspot kwa TZS, muda, na mipaka ya kasi ya MikroTik."
-              : "Hotspot plans priced in TZS with duration and MikroTik speed limits."}
-          </p>
+          <h1 className="page-title">{dash.packagesTitle}</h1>
+          <p className="page-desc">{copy.packagesBody}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={siteFilter}
             onChange={(e) => setSiteFilter(e.target.value)}
-            aria-label="Filter by site"
+            aria-label={dash.site}
             className="h-10 min-w-[140px] rounded-xl border border-[#10231f]/15 bg-white px-3 text-sm text-[#10231f]"
           >
-            <option value="ALL">{isSw ? "zote" : "all"}</option>
+            <option value="ALL">{dash.allSites}</option>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -89,12 +86,11 @@ export function PackagesCatalogView({
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0f6e56] px-4 text-sm font-semibold text-white transition hover:bg-[#0c5a47] disabled:opacity-50"
           >
             {showNew ? <X className="size-4" /> : <Plus className="size-4" />}
-            {showNew ? "Close" : "New package"}
+            {showNew ? forms.closeGenerator : dash.newPackage}
           </button>
         </div>
       </div>
 
-      {/* Collapsible New Package Panel */}
       {showNew && (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="panel p-5">
@@ -109,17 +105,15 @@ export function PackagesCatalogView({
         </div>
       )}
 
-      {/* Edit Modal / Inline Card */}
       {editingPkg && (
         <section className="panel border-[#0f6e56]/40 bg-[#f7fbf9] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#10231f]">
-              Edit package: {editingPkg.name}
-            </h2>
+            <h2 className="text-base font-bold text-[#10231f]">{dash.editPackage(editingPkg.name)}</h2>
             <button
               type="button"
               onClick={() => setEditingPkg(null)}
               className="rounded-lg p-1 text-[#3e524c] hover:bg-[#10231f]/10"
+              aria-label={forms.closeGenerator}
             >
               <X className="size-4" />
             </button>
@@ -133,7 +127,7 @@ export function PackagesCatalogView({
           >
             <input type="hidden" name="packageId" value={editingPkg.id} />
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[#3e524c]">Name</label>
+              <label className="text-xs font-medium text-[#3e524c]">{forms.name}</label>
               <input
                 name="name"
                 defaultValue={editingPkg.name}
@@ -142,7 +136,7 @@ export function PackagesCatalogView({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[#3e524c]">Price (TZS)</label>
+              <label className="text-xs font-medium text-[#3e524c]">{forms.price}</label>
               <input
                 name="priceTzs"
                 type="number"
@@ -153,7 +147,7 @@ export function PackagesCatalogView({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[#3e524c]">Duration (mins)</label>
+              <label className="text-xs font-medium text-[#3e524c]">{forms.duration}</label>
               <input
                 name="durationMins"
                 type="number"
@@ -164,7 +158,7 @@ export function PackagesCatalogView({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[#3e524c]">Upload (e.g. 2M)</label>
+              <label className="text-xs font-medium text-[#3e524c]">{forms.upload}</label>
               <input
                 name="uploadSpeed"
                 defaultValue={editingPkg.uploadSpeed}
@@ -173,7 +167,7 @@ export function PackagesCatalogView({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[#3e524c]">Download (e.g. 5M)</label>
+              <label className="text-xs font-medium text-[#3e524c]">{forms.download}</label>
               <div className="flex gap-2">
                 <input
                   name="downloadSpeed"
@@ -185,7 +179,7 @@ export function PackagesCatalogView({
                   type="submit"
                   className="h-9 shrink-0 rounded-lg bg-[#0f6e56] px-3 text-xs font-semibold text-white hover:bg-[#0c5a47]"
                 >
-                  Save
+                  {forms.save}
                 </button>
               </div>
             </div>
@@ -193,13 +187,10 @@ export function PackagesCatalogView({
         </section>
       )}
 
-      {/* Main Hotspot Packages Table */}
       <section className="panel overflow-hidden">
         <div className="border-b border-[#10231f]/10 px-5 py-4">
-          <h2 className="text-base font-bold text-[#10231f]">Hotspot packages</h2>
-          <p className="text-xs text-[#3e524c]">
-            {filtered.length} {filtered.length === 1 ? "package" : "packages"}
-          </p>
+          <h2 className="text-base font-bold text-[#10231f]">{dash.hotspotPackagesList}</h2>
+          <p className="text-xs text-[#3e524c]">{dash.packageCount(filtered.length)}</p>
         </div>
 
         {filtered.length === 0 ? (
@@ -209,14 +200,14 @@ export function PackagesCatalogView({
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#10231f]/10 bg-[#faf9f6] text-xs font-semibold text-[#3e524c]">
                 <tr>
-                  <th className="px-5 py-3">Name</th>
-                  <th className="px-4 py-3">Site</th>
-                  <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Duration</th>
-                  <th className="px-4 py-3">Upload</th>
-                  <th className="px-4 py-3">Download</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3">{dash.name}</th>
+                  <th className="px-4 py-3">{dash.site}</th>
+                  <th className="px-4 py-3">{dash.priceShort}</th>
+                  <th className="px-4 py-3">{dash.duration}</th>
+                  <th className="px-4 py-3">{forms.upload}</th>
+                  <th className="px-4 py-3">{forms.download}</th>
+                  <th className="px-4 py-3">{dash.status}</th>
+                  <th className="px-5 py-3 text-right">{dash.tableActions}</th>
                 </tr>
               </thead>
               <tbody>
@@ -232,7 +223,7 @@ export function PackagesCatalogView({
                     <td className="px-4 py-3.5 font-mono text-xs text-[#10231f]">{pkg.downloadSpeed}</td>
                     <td className="px-4 py-3.5">
                       <span className="inline-flex items-center rounded-full bg-[#0f6e56] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                        Active
+                        {dash.statusActive}
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
@@ -241,7 +232,7 @@ export function PackagesCatalogView({
                           type="button"
                           disabled={disabled}
                           onClick={() => setEditingPkg(pkg)}
-                          title="Edit package"
+                          title={dash.editPackage(pkg.name)}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#10231f]/15 bg-white text-[#10231f] hover:bg-[#f7f4ee] disabled:opacity-40"
                         >
                           <Pencil className="size-3.5" />

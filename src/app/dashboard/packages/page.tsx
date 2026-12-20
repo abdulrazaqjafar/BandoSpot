@@ -68,6 +68,7 @@ async function PackagesPanel() {
             noPackages: t.noPackages,
             printedKeep: t.printedKeep,
             sitePrompt: sites.length === 1 ? t.oneSiteBundle(sites[0].name) : t.chooseSiteBundle,
+            packagesBody: t.packagesBody,
           }}
         />
       )}

@@ -413,7 +413,9 @@ async function HomePage() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {SAAS_PLANS.map((plan) => (
+            {SAAS_PLANS.map((plan) => {
+              const planCopy = t.plans[plan.id];
+              return (
               <article
                 key={plan.id}
                 className="flex flex-col justify-between gap-5 rounded-3xl border border-slate-900/10 bg-white p-6 shadow-xs"
@@ -425,9 +427,9 @@ async function HomePage() {
                       {formatPlanPrice(plan.priceTzs, locale)}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-600">{plan.summary}</p>
+                  <p className="text-sm font-medium text-slate-600">{planCopy.summary}</p>
                   <ul className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 text-xs font-medium text-slate-700">
-                    {plan.features.map((feat) => (
+                    {planCopy.features.map((feat) => (
                       <li key={feat} className="flex items-center gap-2">
                         <Check className="size-3.5 shrink-0 text-[#0f6e56]" />
                         <span>{feat}</span>
@@ -443,7 +445,8 @@ async function HomePage() {
                   <ArrowRight className="size-4" />
                 </Link>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
 
