@@ -191,16 +191,24 @@ export async function accountRadius(request: Request, body: unknown) {
   if ("error" in auth) return { status: 401, body: { error: "Unauthorized" } };
 
   const kind = accountingKind(body);
-  const code = (radiusAttribute(body, "User-Name") ?? "").trim().toUpperCase();
-  const mac = macOf(body);
-  if (!kind || !VOUCHER_CODE.test(code) || !mac) {
+  const rawUser = (radiusAttribute(body, "User-Name") ?? "").trim().toUpperCase();
+  const mac = macOf(body) ?? (/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/.test(rawUser) ? rawUser.replaceAll("-", ":") : null);
+  const code = VOUCHER_CODE.test(rawUser) ? rawUser : null;
+  if (!kind || !mac) {
     return { status: 400, body: { error: "Accounting packet is incomplete." } };
   }
 
-  const voucher = await prisma.voucher.findUnique({
-    where: { code },
-    select: { id: true, siteId: true, expiresAt: true, status: true },
-  });
+  const voucher = code
+    ? await prisma.voucher.findUnique({
+        where: { code },
+        select: { id: true, siteId: true, expiresAt: true, status: true },
+      })
+    : await prisma.deviceSession
+        .findUnique({
+          where: { siteId_macAddress: { siteId: auth.site.id, macAddress: mac } },
+          select: { voucher: { select: { id: true, siteId: true, expiresAt: true, status: true } } },
+        })
+        .then((session) => session?.voucher ?? null);
   if (!voucher || voucher.siteId !== auth.site.id) {
     return { status: 200, body: { ok: true, ignored: true } };
   }

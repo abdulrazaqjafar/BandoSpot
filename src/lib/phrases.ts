@@ -22,6 +22,7 @@ const enToSw: Record<string, string> = {
   "Duration must be at least 5 minutes.": "Muda uwe angalau dakika 5.",
   "Choose a package.": "Chagua kifurushi.",
   "Choose 10, 50, or 100 vouchers.": "Chagua vocha 10, 50, au 100.",
+  "Enter between 1 and 100 vouchers.": "Weka idadi kati ya 1 na 100.",
   "Name is required.": "Jina linahitajika.",
   "An account with this email already exists.": "Tayari kuna akaunti yenye barua pepe hii.",
   "The router did not send the device address.": "Router haijatuma anwani ya kifaa.",

@@ -13,7 +13,7 @@ import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
 import { salesSiteFilter } from "@/lib/sales-scope";
 import { listCashBatches } from "@/lib/voucher-batches";
-import { VoucherStatus } from "@prisma/client";
+import { Role, VoucherStatus } from "@prisma/client";
 
 async function VouchersPanel() {
   const user = await requireUser();
@@ -22,6 +22,12 @@ async function VouchersPanel() {
   const owner = isOwner(user.role);
   const denied = accessDeniedMessage(user.access, locale);
   const siteScope = salesSiteFilter(user);
+  const voucherScope = {
+    organizationId: user.organizationId,
+    ...(user.role === Role.SITE_CASHIER
+      ? { siteId: user.assignedSiteId ?? "unassigned" }
+      : {}),
+  };
 
   const [sites, batches, recentVouchers, unusedCount, activeCount, expiredCount] = await Promise.all([
     prisma.site.findMany({
@@ -36,7 +42,7 @@ async function VouchersPanel() {
     }),
     listCashBatches(user),
     prisma.voucher.findMany({
-      where: { organizationId: user.organizationId },
+      where: voucherScope,
       orderBy: { createdAt: "desc" },
       take: 100,
       include: {
@@ -45,13 +51,13 @@ async function VouchersPanel() {
       },
     }),
     prisma.voucher.count({
-      where: { organizationId: user.organizationId, status: VoucherStatus.UNUSED },
+      where: { ...voucherScope, status: VoucherStatus.UNUSED },
     }),
     prisma.voucher.count({
-      where: { organizationId: user.organizationId, status: VoucherStatus.ACTIVE },
+      where: { ...voucherScope, status: VoucherStatus.ACTIVE },
     }),
     prisma.voucher.count({
-      where: { organizationId: user.organizationId, status: VoucherStatus.EXPIRED },
+      where: { ...voucherScope, status: VoucherStatus.EXPIRED },
     }),
   ]);
 

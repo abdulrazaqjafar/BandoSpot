@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, Plus, Printer, Search, Ticket, X } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 import { GenerateVouchersForm } from "@/components/vouchers/generate-vouchers-form";
+import { ui } from "@/lib/ui-copy";
 
 export type VoucherSiteOption = {
   id: string;
@@ -65,7 +67,9 @@ export function VouchersCatalogView({
     print: string;
   };
 }) {
-  const [showGenerator, setShowGenerator] = useState(false);
+  const locale = useLocale();
+  const forms = ui(locale).forms;
+  const [showGenerator, setShowGenerator] = useState(true);
   const [siteFilter, setSiteFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [query, setQuery] = useState("");
@@ -111,7 +115,7 @@ export function VouchersCatalogView({
           className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0f6e56] px-4 text-sm font-semibold text-white transition hover:bg-[#0c5a47] disabled:opacity-50"
         >
           {showGenerator ? <X className="size-4" /> : <Plus className="size-4" />}
-          {showGenerator ? "Close generator" : "Generate vouchers"}
+          {showGenerator ? forms.closeGenerator : forms.generate}
         </button>
       </div>
 

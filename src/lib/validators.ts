@@ -97,9 +97,11 @@ export const deletePackageSchema = z.object({
 
 export const generateVouchersSchema = z.object({
   packageId: z.string().min(1, { error: "Choose a package." }),
-  quantity: z
-    .enum(["10", "50", "100"], { error: "Choose 10, 50, or 100 vouchers." })
-    .transform(Number),
+  quantity: z.coerce
+    .number({ error: "Enter between 1 and 100 vouchers." })
+    .int({ error: "Enter between 1 and 100 vouchers." })
+    .min(1, { error: "Enter between 1 and 100 vouchers." })
+    .max(100, { error: "Enter between 1 and 100 vouchers." }),
 });
 
 export const createCashierSchema = z.object({

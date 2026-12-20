@@ -66,8 +66,8 @@ export function readPortalContext(input: {
     deviceModel: input.deviceModel,
     osName: input.osName,
     linkLogin: safeLinkLogin(typeof input.linkLogin === "string" ? input.linkLogin : null),
-    chapId: clean(typeof input.chapId === "string" ? input.chapId : "", 8),
-    chapChallenge: clean(typeof input.chapChallenge === "string" ? input.chapChallenge : "", 128),
+    chapId: clean(typeof input.chapId === "string" ? input.chapId : "", 64),
+    chapChallenge: clean(typeof input.chapChallenge === "string" ? input.chapChallenge : "", 256),
   };
 }
 
@@ -563,7 +563,7 @@ export async function pollSaasPayment(paymentId: string, clientToken: string) {
 export async function pollVoucherPayment(paymentId: string, clientToken: string): Promise<
   | { status: "PENDING" }
   | { status: "FAILED" }
-  | { status: "COMPLETED"; login: HotspotLogin | null; code: string }
+  | { status: "COMPLETED"; login: HotspotLogin; code: string }
   | { error: string }
 > {
   const payment = await prisma.payment.findFirst({

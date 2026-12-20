@@ -159,11 +159,15 @@ const en = {
     checking: "Checking…",
     connectWifi: "Connect to Wi-Fi",
     payStarted: "Confirm the prompt on your phone. You will be connected automatically.",
-    payDoneNoLink: (code: string) => `Payment is complete. Your code is ${code}. The router did not send a login link.`,
+    connecting: "Payment is complete. Connecting you to Wi-Fi…",
+    connectingVoucher: "Voucher accepted. Connecting you to Wi-Fi…",
+    payDoneNoLink: (code: string) =>
+      `Payment is complete. Your code is ${code}. Tap Connect to Wi-Fi if the browser does not continue.`,
     payFailed: "Payment was not completed.",
     payTimeout: "Payment timed out. If you already paid, try again.",
     voucherRejected: "Voucher was not accepted.",
-    voucherNoLink: (code: string) => `Voucher ${code} is confirmed. The router did not send a login link.`,
+    voucherNoLink: (code: string) =>
+      `Voucher ${code} is confirmed. Tap Connect to Wi-Fi if the browser does not continue.`,
   },
   ai: {
     nearCapacity: (site: string) => `${site} is near capacity`,
@@ -372,12 +376,15 @@ const sw: typeof en = {
     checking: "Inathibitisha…",
     connectWifi: "Ingia kwenye Wi-Fi",
     payStarted: "Thibitisha malipo kwenye simu yako. Utaingia kiotomatiki.",
+    connecting: "Malipo yamekamilika. Tunakuunganisha kwenye Wi-Fi…",
+    connectingVoucher: "Vocha imekubaliwa. Tunakuunganisha kwenye Wi-Fi…",
     payDoneNoLink: (code: string) =>
-      `Malipo yamekamilika. Namba yako ni ${code}. Router haijatuma link ya kuingia.`,
+      `Malipo yamekamilika. Namba yako ni ${code}. Bonyeza Ingia kwenye Wi-Fi kama kivinjari hakijaendelea.`,
     payFailed: "Malipo hayajakamilika.",
     payTimeout: "Muda wa malipo umeisha. Kama umelipa, jaribu tena.",
     voucherRejected: "Vocha haikubaliwa.",
-    voucherNoLink: (code: string) => `Vocha ${code} imethibitishwa. Router haijatuma link ya kuingia.`,
+    voucherNoLink: (code: string) =>
+      `Vocha ${code} imethibitishwa. Bonyeza Ingia kwenye Wi-Fi kama kivinjari hakijaendelea.`,
   },
   ai: {
     nearCapacity: (site: string) => `${site} inakaribia kujaa`,

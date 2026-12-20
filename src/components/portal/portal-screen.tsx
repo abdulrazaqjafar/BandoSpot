@@ -82,18 +82,17 @@ export function PortalScreen({
 
   useEffect(() => {
     if (!login) return;
-    const key = `${login.action ?? ""}|${login.username}|${login.redirectUrl ?? ""}`;
+    const key = `${login.action}|${login.username}|${login.password}`;
     const connectNow = () => {
       if (submittedActionRef.current === key) return;
-      if (formRef.current && login.action) {
-        submittedActionRef.current = key;
+      submittedActionRef.current = key;
+      if (formRef.current) {
         formRef.current.submit();
-      } else if (login.redirectUrl) {
-        submittedActionRef.current = key;
-        window.location.assign(login.redirectUrl);
+        return;
       }
+      window.location.assign(login.redirectUrl);
     };
-    const timer = window.setTimeout(connectNow, 300);
+    const timer = window.setTimeout(connectNow, 250);
     return () => {
       window.clearTimeout(timer);
     };
@@ -124,7 +123,7 @@ export function PortalScreen({
       const paid = await waitForPayment(body.paymentId, body.clientToken, copy);
       if (paid.login) {
         setMessageTone("info");
-        setMessage(copy.payDoneNoLink(paid.code ?? paid.login.username));
+        setMessage(copy.connecting);
         setLogin(paid.login);
       } else if (paid.code) {
         setMessageTone("info");
@@ -159,6 +158,8 @@ export function PortalScreen({
         return;
       }
       if (body.login) {
+        setMessageTone("info");
+        setMessage(copy.connectingVoucher);
         setLogin(body.login);
       } else {
         setMessageTone("info");
@@ -426,34 +427,24 @@ export function PortalScreen({
         ) : null}
 
         {login ? (
-          <form ref={formRef} method="post" action={login.action} className="text-center">
+          <form
+            ref={formRef}
+            method="post"
+            action={login.action}
+            className="text-center"
+          >
             <input type="hidden" name="username" value={login.username} />
             <input type="hidden" name="password" value={login.password} />
             {login.chapId ? <input type="hidden" name="chap-id" value={login.chapId} /> : null}
             {login.chapChallenge ? (
               <input type="hidden" name="chap-challenge" value={login.chapChallenge} />
             ) : null}
-            <div className="flex flex-col gap-2">
-              {login.action ? (
-                <button
-                  type="submit"
-                  onClick={() => {
-                    submittedActionRef.current = null;
-                  }}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.55)]"
-                >
-                  {copy.connectWifi}
-                </button>
-              ) : null}
-              {login.redirectUrl ? (
-                <a
-                  href={login.redirectUrl}
-                  className="inline-flex h-11 w-full items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-xs font-bold text-slate-700"
-                >
-                  {login.action ? "Open direct login link" : copy.connectWifi}
-                </a>
-              ) : null}
-            </div>
+            <button
+              type="submit"
+              className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(15,110,86,0.55)]"
+            >
+              {copy.connectWifi}
+            </button>
           </form>
         ) : null}
 
