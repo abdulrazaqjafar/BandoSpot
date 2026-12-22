@@ -207,13 +207,15 @@ export function SidebarNav({
                 <X className="size-5" />
               </button>
             </div>
-            <div
-              className={`mx-3 mt-3 rounded-xl px-3 py-2 text-xs font-medium ${
-                accessAllowed ? "bg-[#e8a317] text-[#10231f]" : "bg-[#9b2c2c] text-white"
-              }`}
-            >
-              {banner}
-            </div>
+            {banner ? (
+              <div
+                className={`mx-3 mt-3 rounded-xl px-3 py-2 text-xs font-medium ${
+                  accessAllowed ? "bg-[#e8a317] text-[#10231f]" : "bg-[#9b2c2c] text-white"
+                }`}
+              >
+                {banner}
+              </div>
+            ) : null}
             <NavItems onNavigate={() => setOpen(false)} />
             <AccountFooter onNavigate={() => setOpen(false)} />
           </div>
@@ -231,13 +233,15 @@ export function SidebarNav({
           </p>
           <p className="mt-3 truncate text-sm text-white/80">{organizationName}</p>
         </div>
-        <div
-          className={`mx-4 mt-4 rounded-xl px-3 py-2 text-sm font-medium ${
-            accessAllowed ? "bg-[#e8a317] text-[#10231f]" : "bg-[#9b2c2c] text-white"
-          }`}
-        >
-          {banner}
-        </div>
+        {banner ? (
+          <div
+            className={`mx-4 mt-4 rounded-xl px-3 py-2 text-sm font-medium ${
+              accessAllowed ? "bg-[#e8a317] text-[#10231f]" : "bg-[#9b2c2c] text-white"
+            }`}
+          >
+            {banner}
+          </div>
+        ) : null}
         <NavItems />
         <AccountFooter />
       </aside>

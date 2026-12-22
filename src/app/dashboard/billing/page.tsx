@@ -26,6 +26,7 @@ async function BillingPanel() {
       select: {
         subscriptionStatus: true,
         subscriptionPlan: true,
+        subscriptionUnlimited: true,
         trialEndsAt: true,
         subscriptionEndsAt: true,
       },
@@ -33,19 +34,28 @@ async function BillingPanel() {
     prisma.site.count({ where: { organizationId: user.organizationId } }),
   ]);
   const view = billingView(organization);
-  const limit = siteLimitFor(organization.subscriptionPlan);
+  const limit = siteLimitFor(organization.subscriptionPlan, {
+    unlimited: organization.subscriptionUnlimited,
+  });
   const tone =
-    view.kind === "ACTIVE"
+    view.kind === "UNLIMITED"
       ? "bg-[#e7f5ef] text-[#0c5a47]"
-      : view.kind === "TRIAL"
-        ? "bg-[#f8efe0] text-[#6b4a12]"
-        : "bg-[#f8e8e8] text-[#9b2c2c]";
+      : view.kind === "ACTIVE"
+        ? "bg-[#e7f5ef] text-[#0c5a47]"
+        : view.kind === "TRIAL"
+          ? "bg-[#f8efe0] text-[#6b4a12]"
+          : "bg-[#f8e8e8] text-[#9b2c2c]";
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="BandoSpot" title={t.billing.title} description={t.billing.body} />
       <section className={`rounded-2xl px-5 py-4 ${tone}`}>
-        <p className="text-xs font-semibold uppercase tracking-wide">{view.kind}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide">
+          {view.kind === "UNLIMITED" ? copy.unlimitedBadge : view.kind}
+        </p>
+        {view.kind === "UNLIMITED" ? (
+          <p className="mt-1 text-sm font-medium">{t.billing.unlimited}</p>
+        ) : null}
         {view.kind === "TRIAL" ? (
           <p className="mt-1 text-sm font-medium">
             {t.billing.trialEnds(formatTrialRemaining(view, locale), formatWhen(view.endsAt, locale))}
@@ -71,13 +81,15 @@ async function BillingPanel() {
             : ""}
         </p>
       </section>
-      <BillingCheckout
-        plans={SAAS_PLANS.map((plan) => ({
-          ...plan,
-          summary: t.plans[plan.id].summary,
-          features: t.plans[plan.id].features,
-        }))}
-      />
+      {view.kind === "UNLIMITED" ? null : (
+        <BillingCheckout
+          plans={SAAS_PLANS.map((plan) => ({
+            ...plan,
+            summary: t.plans[plan.id].summary,
+            features: t.plans[plan.id].features,
+          }))}
+        />
+      )}
     </div>
   );
 }

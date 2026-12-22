@@ -46,12 +46,18 @@ export async function createSite(
 
   const organization = await prisma.organization.findUnique({
     where: { id: user.organizationId },
-    select: { subscriptionStatus: true, subscriptionPlan: true },
+    select: {
+      subscriptionStatus: true,
+      subscriptionPlan: true,
+      subscriptionUnlimited: true,
+    },
   });
   const limit =
-    organization?.subscriptionStatus === SubscriptionStatus.ACTIVE
-      ? siteLimitFor(organization.subscriptionPlan)
-      : null;
+    organization?.subscriptionUnlimited
+      ? null
+      : organization?.subscriptionStatus === SubscriptionStatus.ACTIVE
+        ? siteLimitFor(organization.subscriptionPlan)
+        : null;
   if (limit !== null) {
     const siteCount = await prisma.site.count({ where: { organizationId: user.organizationId } });
     if (siteCount >= limit) {

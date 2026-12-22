@@ -26,7 +26,12 @@ async function authenticate(request: Request, body: unknown) {
       organizationId: true,
       radiusSecret: true,
       organization: {
-        select: { subscriptionStatus: true, trialEndsAt: true, subscriptionEndsAt: true },
+        select: {
+          subscriptionStatus: true,
+          subscriptionUnlimited: true,
+          trialEndsAt: true,
+          subscriptionEndsAt: true,
+        },
       },
     },
   });

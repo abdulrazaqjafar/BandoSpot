@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { createCashier, type CashierActionState } from "@/app/actions/cashiers";
+import { createCashier, removeCashier, type CashierActionState } from "@/app/actions/cashiers";
 import { useLocale } from "@/components/locale-provider";
 import { Button } from "@/components/ui/button";
 import { ui } from "@/lib/ui-copy";
@@ -66,6 +66,45 @@ export function CreateCashierForm({
           {t.createCashier}
         </Button>
       </div>
+    </form>
+  );
+}
+
+export function RemoveCashierButton({
+  cashierId,
+  cashierName,
+  disabled,
+}: {
+  cashierId: string;
+  cashierName: string;
+  disabled: boolean;
+}) {
+  const actions = ui(useLocale()).actions;
+  const forms = ui(useLocale()).forms;
+  const [state, action] = useActionState<CashierActionState, FormData>(removeCashier, {});
+
+  return (
+    <form
+      action={action}
+      className="flex flex-col gap-1"
+      onSubmit={(event) => {
+        if (!window.confirm(actions.cashierRemoveAsk(cashierName))) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <input type="hidden" name="cashierId" value={cashierId} />
+      <Button
+        type="submit"
+        variant="secondary"
+        disabled={disabled}
+        className="text-[#9b2c2c] hover:bg-[#f8e8e8]"
+      >
+        {forms.removeCashier}
+      </Button>
+      {state.message ? (
+        <p className="text-xs font-medium text-[#0c5a47]">{state.message}</p>
+      ) : null}
     </form>
   );
 }

@@ -114,7 +114,12 @@ async function siteIsOpen(siteId: string) {
     where: { id: siteId },
     select: {
       organization: {
-        select: { subscriptionStatus: true, trialEndsAt: true, subscriptionEndsAt: true },
+        select: {
+          subscriptionStatus: true,
+          subscriptionUnlimited: true,
+          trialEndsAt: true,
+          subscriptionEndsAt: true,
+        },
       },
     },
   });

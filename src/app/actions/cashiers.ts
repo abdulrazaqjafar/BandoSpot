@@ -8,7 +8,7 @@ import { requireOwner } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
-import { createCashierSchema, fieldErrors } from "@/lib/validators";
+import { createCashierSchema, fieldErrors, removeCashierSchema } from "@/lib/validators";
 
 export type CashierActionState = {
   message?: string;
@@ -73,4 +73,45 @@ export async function createCashier(
 
   revalidatePath("/dashboard/cashiers");
   return { message: copy.cashierReady(parsed.data.name, site.name) };
+}
+
+export async function removeCashier(
+  _state: CashierActionState,
+  formData: FormData,
+): Promise<CashierActionState> {
+  const user = await requireOwner();
+  const locale = await getLocale();
+  const copy = ui(locale).actions;
+  const denied = accessDeniedMessage(user.access, locale);
+  if (denied) return { message: denied };
+
+  const parsed = removeCashierSchema.safeParse({
+    cashierId: formData.get("cashierId"),
+  });
+  if (!parsed.success) {
+    return { errors: fieldErrors(parsed.error) };
+  }
+
+  const cashier = await prisma.user.findFirst({
+    where: {
+      id: parsed.data.cashierId,
+      organizationId: user.organizationId,
+      role: Role.SITE_CASHIER,
+    },
+    select: { id: true, name: true },
+  });
+  if (!cashier) {
+    return { message: copy.cashierRemoveFail };
+  }
+
+  await prisma.$transaction([
+    prisma.voucher.updateMany({
+      where: { cashierId: cashier.id },
+      data: { cashierId: null },
+    }),
+    prisma.user.delete({ where: { id: cashier.id } }),
+  ]);
+
+  revalidatePath("/dashboard/cashiers");
+  return { message: copy.cashierRemoved(cashier.name) };
 }

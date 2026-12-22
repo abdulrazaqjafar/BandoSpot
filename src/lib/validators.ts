@@ -34,6 +34,10 @@ export const resetCashierPasswordSchema = z.object({
     .max(72),
 });
 
+export const removeCashierSchema = z.object({
+  cashierId: z.string().min(1),
+});
+
 export const loginSchema = z.object({
   email: z.email({ error: "Enter a valid email." }).trim(),
   password: z.string().min(1, { error: "Enter your password." }),

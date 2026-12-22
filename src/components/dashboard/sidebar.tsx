@@ -1,3 +1,4 @@
+import { isPlatformAdmin } from "@/app/actions/admin";
 import { logout } from "@/app/actions/auth";
 import type { CurrentUser } from "@/lib/auth";
 import { isOwner } from "@/lib/access";
@@ -25,13 +26,17 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
   const locale = await getLocale();
   const t = messages(locale);
   const owner = isOwner(user.role);
-  const banner = user.access.allowed
-    ? user.access.kind === "trial"
-      ? t.trialBanner(user.access.daysLeft)
-      : t.subscriptionActive
-    : user.access.kind === "trial_ended"
-      ? t.trialEnded
-      : t.subscriptionInactive;
+  const platformAdmin = await isPlatformAdmin(user.email);
+  const banner =
+    user.access.kind === "unlimited"
+      ? ""
+      : user.access.allowed
+        ? user.access.kind === "trial"
+          ? t.trialBanner(user.access.daysLeft)
+          : t.subscriptionActive
+        : user.access.kind === "trial_ended"
+          ? t.trialEnded
+          : t.subscriptionInactive;
 
   const navLabels = t.nav as Record<string, string>;
   const links = hrefs
@@ -40,6 +45,12 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
       href: link.href,
       label: navLabels[link.key] ?? link.key,
     }));
+  if (platformAdmin) {
+    links.push({
+      href: "/dashboard/admin",
+      label: navLabels.platformAdmin ?? "Platform admin",
+    });
+  }
 
   return (
     <SidebarNav

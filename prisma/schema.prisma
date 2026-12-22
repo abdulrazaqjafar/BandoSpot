@@ -79,6 +79,7 @@ model Organization {
   subscriptionStatus        SubscriptionStatus @default(TRIAL)
   subscriptionPlan          SubscriptionPlan?
   subscriptionEndsAt        DateTime?
+  subscriptionUnlimited     Boolean            @default(false)
   walletBalanceTzs          Int                @default(0)
   paymentMode               PaymentMode        @default(PLATFORM)
   customSnippeApiKey        String?

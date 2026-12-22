@@ -8,6 +8,7 @@ export type AdminOrgItem = {
   name: string;
   subscriptionPlan: string | null;
   subscriptionStatus: string;
+  subscriptionUnlimited: boolean;
   walletBalanceTzs: number;
   payoutMethod: string | null;
   payoutPhone: string | null;
@@ -144,6 +145,14 @@ export function AdminTenantsFilter({
                         <option value="MIKUMI">MIKUMI</option>
                         <option value="KILIMANJARO">KILIMANJARO</option>
                       </select>
+                      <label className="flex items-center gap-1 text-xs text-[#10231f]">
+                        <input
+                          type="checkbox"
+                          name="subscriptionUnlimited"
+                          defaultChecked={org.subscriptionUnlimited}
+                        />
+                        {isSw ? "Bila kikomo" : "Unlimited"}
+                      </label>
                       <button
                         type="submit"
                         className="rounded-lg bg-[#10231f] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1b3a34]"

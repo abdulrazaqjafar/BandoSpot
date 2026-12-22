@@ -9,7 +9,10 @@
     "lint": "eslint",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "admin:ensure": "tsx scripts/ensure-platform-admin.ts"
+    "admin:ensure": "tsx scripts/ensure-platform-admin.ts",
+    "org:unlimited": "tsx scripts/grant-unlimited-organization.ts",
+    "vps:bootstrap": "bash scripts/vps-bootstrap.sh",
+    "vps:deploy": "bash scripts/vps-deploy.sh"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

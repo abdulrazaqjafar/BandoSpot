@@ -76,17 +76,26 @@ export async function updateOrganizationSubscription(formData: FormData) {
       ? (planRaw as SubscriptionPlan)
       : undefined;
 
+  const unlimited = formData.get("subscriptionUnlimited") === "on";
+
   const endsAt =
-    nextStatus === SubscriptionStatus.ACTIVE
-      ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-      : undefined;
+    unlimited
+      ? null
+      : nextStatus === SubscriptionStatus.ACTIVE
+        ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        : undefined;
 
   await prisma.organization.update({
     where: { id: organizationId },
     data: {
+      subscriptionUnlimited: unlimited,
       ...(nextStatus ? { subscriptionStatus: nextStatus } : {}),
       ...(nextPlan !== undefined ? { subscriptionPlan: nextPlan } : {}),
-      ...(endsAt ? { subscriptionEndsAt: endsAt } : {}),
+      ...(unlimited
+        ? { subscriptionEndsAt: null, subscriptionStatus: SubscriptionStatus.ACTIVE }
+        : endsAt
+          ? { subscriptionEndsAt: endsAt }
+          : {}),
     },
   });
 

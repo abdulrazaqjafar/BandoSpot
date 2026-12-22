@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PageLoading } from "@/components/ui/page-loading";
-import { CreateCashierForm } from "@/components/cashiers/cashier-form";
+import { CreateCashierForm, RemoveCashierButton } from "@/components/cashiers/cashier-form";
 import { ResetCashierPasswordForm } from "@/components/profile/password-forms";
 import { messages } from "@/lib/i18n";
 import { accessDeniedMessage } from "@/lib/access";
@@ -51,6 +51,7 @@ async function CashiersPanel() {
                 <th className="px-4 py-3 font-medium">{t.email}</th>
                 <th className="px-4 py-3 font-medium">{t.assignedSite}</th>
                 <th className="px-4 py-3 font-medium">{profile.resetTitle}</th>
+                <th className="px-4 py-3 font-medium">{t.staffActions}</th>
               </tr>
             </thead>
             <tbody>
@@ -65,6 +66,13 @@ async function CashiersPanel() {
                   </td>
                   <td className="px-4 py-3">
                     <ResetCashierPasswordForm cashierId={cashier.id} disabled={Boolean(denied)} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <RemoveCashierButton
+                      cashierId={cashier.id}
+                      cashierName={cashier.name}
+                      disabled={Boolean(denied)}
+                    />
                   </td>
                 </tr>
               ))}

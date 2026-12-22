@@ -5,6 +5,7 @@ import { Role, SubscriptionStatus, type Organization } from "@prisma/client";
 export type AccessState =
   | { allowed: true; kind: "trial"; daysLeft: number }
   | { allowed: true; kind: "subscription" }
+  | { allowed: true; kind: "unlimited" }
   | { allowed: false; kind: "trial_ended" | "subscription_inactive" };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -12,10 +13,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function getAccessState(
   organization: Pick<
     Organization,
-    "trialEndsAt" | "subscriptionStatus" | "subscriptionEndsAt"
+    "trialEndsAt" | "subscriptionStatus" | "subscriptionEndsAt" | "subscriptionUnlimited"
   >,
   now = new Date(),
 ): AccessState {
+  if (organization.subscriptionUnlimited) {
+    return { allowed: true, kind: "unlimited" };
+  }
+
   if (organization.subscriptionStatus === SubscriptionStatus.ACTIVE) {
     if (
       !organization.subscriptionEndsAt ||

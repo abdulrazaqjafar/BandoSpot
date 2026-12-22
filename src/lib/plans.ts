@@ -50,11 +50,16 @@ export function planById(id: string) {
   return SAAS_PLANS.find((plan) => plan.id === id) ?? null;
 }
 
-export function siteLimitFor(plan: SubscriptionPlan | null) {
+export function siteLimitFor(
+  plan: SubscriptionPlan | null,
+  options?: { unlimited?: boolean },
+) {
+  if (options?.unlimited) return null;
   return SAAS_PLANS.find((item) => item.id === plan)?.siteLimit ?? null;
 }
 
 export type BillingView =
+  | { kind: "UNLIMITED" }
   | { kind: "TRIAL"; days: number; hours: number; minutes: number; endsAt: Date }
   | { kind: "ACTIVE"; endsAt: Date | null; plan: SubscriptionPlan | null }
   | { kind: "EXPIRED" };
@@ -63,11 +68,16 @@ export function billingView(
   organization: {
     subscriptionStatus: SubscriptionStatus;
     subscriptionPlan: SubscriptionPlan | null;
+    subscriptionUnlimited: boolean;
     trialEndsAt: Date;
     subscriptionEndsAt: Date | null;
   },
   now = new Date(),
 ): BillingView {
+  if (organization.subscriptionUnlimited) {
+    return { kind: "UNLIMITED" };
+  }
+
   if (organization.subscriptionStatus === "ACTIVE") {
     if (!organization.subscriptionEndsAt || organization.subscriptionEndsAt.getTime() > now.getTime()) {
       return {

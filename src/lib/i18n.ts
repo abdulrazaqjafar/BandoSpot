@@ -20,6 +20,7 @@ const en = {
   cashier: "Cashier",
   trialBanner: (days: number) => `Trial: ${days} ${days === 1 ? "day" : "days"} left`,
   subscriptionActive: "Subscription active",
+  unlimitedAccount: "Unlimited account — no monthly plan required",
   trialEnded: "Trial ended",
   subscriptionInactive: "Subscription inactive",
   nav: {
@@ -34,6 +35,7 @@ const en = {
     wallet: "Wallet",
     billing: "Billing",
     insights: "AI Insights",
+    platformAdmin: "Platform admin",
   },
   home: {
     eyebrow: "bandospot.net",
@@ -149,6 +151,8 @@ const en = {
     activeUntil: (plan: string, when: string) => `${plan} until ${when}.`,
     active: (plan: string) => `${plan}.`,
     trialEnds: (left: string, when: string) => `${left}. Trial ends ${when}.`,
+    unlimited:
+      "This organization has unlimited access. Sites stay online with no monthly subscription or renewal reminders.",
     sites: (count: number) => `${count} ${count === 1 ? "site" : "sites"}`,
     payTitle: "Pay with mobile money",
     payBody:
@@ -266,6 +270,7 @@ const sw: typeof en = {
   cashier: "Mhudumu",
   trialBanner: (days: number) => `Majaribio: siku ${days} zimebaki`,
   subscriptionActive: "Usajili unaendelea",
+  unlimitedAccount: "Akaunti bila kikomo — hakuna mpango wa kila mwezi",
   trialEnded: "Majaribio yameisha",
   subscriptionInactive: "Usajili haujaanzishwa",
   nav: {
@@ -280,6 +285,7 @@ const sw: typeof en = {
     wallet: "Pochi",
     billing: "Malipo",
     insights: "Maarifa ya AI",
+    platformAdmin: "Usimamizi wa jukwaa",
   },
   home: {
     eyebrow: "bandospot.net",
@@ -395,6 +401,8 @@ const sw: typeof en = {
     activeUntil: (plan: string, when: string) => `${plan} hadi ${when}.`,
     active: (plan: string) => `${plan}.`,
     trialEnds: (left: string, when: string) => `${left}. Majaribio yanaisha ${when}.`,
+    unlimited:
+      "Shirika hili lina ufanisi wa bila kikomo. Site zinaendelea bila usajili wa kila mwezi wala vikumbusho vya kuongeza muda.",
     sites: (count: number) => `site ${count}`,
     payTitle: "Lipa kwa pesa ya simu",
     payBody:
