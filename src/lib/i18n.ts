@@ -21,6 +21,9 @@ const en = {
   trialBanner: (days: number) => `Trial: ${days} ${days === 1 ? "day" : "days"} left`,
   subscriptionActive: "Subscription active",
   unlimitedAccount: "Unlimited account — no monthly plan required",
+  superAdmin: "Super admin",
+  superAdminBanner: "Platform control — all tenants & payouts",
+  tenantNavSection: "Your organization",
   trialEnded: "Trial ended",
   subscriptionInactive: "Subscription inactive",
   nav: {
@@ -271,6 +274,9 @@ const sw: typeof en = {
   trialBanner: (days: number) => `Majaribio: siku ${days} zimebaki`,
   subscriptionActive: "Usajili unaendelea",
   unlimitedAccount: "Akaunti bila kikomo — hakuna mpango wa kila mwezi",
+  superAdmin: "Super admin",
+  superAdminBanner: "Udhibiti wa jukwaa — wateja na malipo yote",
+  tenantNavSection: "Shirika lako",
   trialEnded: "Majaribio yameisha",
   subscriptionInactive: "Usajili haujaanzishwa",
   nav: {

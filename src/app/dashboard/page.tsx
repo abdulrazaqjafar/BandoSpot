@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, BarChart3, CreditCard, Radio, Router, Ticket, Users, Wifi } from "lucide-react";
 import { AiHealthBanner } from "@/components/dashboard/ai-health-banner";
 import { LiveAnalyticsPanel, type LiveDeviceItem } from "@/components/dashboard/live-analytics-panel";
 import { PageLoading } from "@/components/ui/page-loading";
+import { isPlatformAdmin } from "@/app/actions/admin";
 import { isOwner } from "@/lib/access";
 import { requireUser } from "@/lib/auth";
 import { loadHealthReport } from "@/lib/ai-insights";
@@ -18,6 +20,9 @@ export const instant = false;
 
 async function OverviewPanel() {
   const user = await requireUser();
+  if (await isPlatformAdmin(user.email)) {
+    redirect("/dashboard/admin");
+  }
   const locale = await getLocale();
   const t = messages(locale);
   const owner = isOwner(user.role);

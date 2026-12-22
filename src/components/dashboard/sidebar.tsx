@@ -27,8 +27,9 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
   const t = messages(locale);
   const owner = isOwner(user.role);
   const platformAdmin = await isPlatformAdmin(user.email);
-  const banner =
-    user.access.kind === "unlimited"
+  const banner = platformAdmin
+    ? t.superAdminBanner
+    : user.access.kind === "unlimited"
       ? ""
       : user.access.allowed
         ? user.access.kind === "trial"
@@ -39,25 +40,36 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
           : t.subscriptionInactive;
 
   const navLabels = t.nav as Record<string, string>;
-  const links = hrefs
+  const tenantLinks = hrefs
+    .filter((link) => link.href !== "/dashboard")
     .filter((link) => owner || !link.ownerOnly)
     .map((link) => ({
       href: link.href,
       label: navLabels[link.key] ?? link.key,
     }));
-  if (platformAdmin) {
-    links.push({
-      href: "/dashboard/admin",
-      label: navLabels.platformAdmin ?? "Platform admin",
-    });
-  }
+
+  const links = platformAdmin
+    ? [
+        {
+          href: "/dashboard/admin",
+          label: navLabels.platformAdmin ?? "Platform admin",
+        },
+        ...tenantLinks,
+      ]
+    : [
+        {
+          href: "/dashboard",
+          label: navLabels.overview ?? "Overview",
+        },
+        ...tenantLinks,
+      ];
 
   return (
     <SidebarNav
       links={links}
-      organizationName={user.organizationName}
+      organizationName={platformAdmin ? "BandoSpot Platform" : user.organizationName}
       userName={user.name}
-      roleLabel={owner ? t.owner : t.cashier}
+      roleLabel={platformAdmin ? t.superAdmin : owner ? t.owner : t.cashier}
       profileLabel={t.profile.title}
       signOutLabel={t.signOut}
       banner={banner}

@@ -17,6 +17,7 @@ import {
   Wallet,
   Wifi,
   X,
+  Shield,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -38,6 +39,7 @@ const icons: Record<string, LucideIcon> = {
   "/dashboard/wallet": Wallet,
   "/dashboard/billing": CreditCard,
   "/dashboard/ai-insights": Sparkles,
+  "/dashboard/admin": Shield,
 };
 
 function PendingMark() {
@@ -87,7 +89,9 @@ export function SidebarNav({
   const activeLink = links.find((link) =>
     link.href === "/dashboard"
       ? pathname === "/dashboard"
-      : pathname === link.href || pathname.startsWith(`${link.href}/`),
+      : link.href === "/dashboard/admin"
+        ? pathname === "/dashboard/admin" || pathname === "/dashboard"
+        : pathname === link.href || pathname.startsWith(`${link.href}/`),
   );
 
   function NavItems({ onNavigate }: { onNavigate?: () => void }) {
@@ -98,7 +102,9 @@ export function SidebarNav({
           const active =
             link.href === "/dashboard"
               ? pathname === "/dashboard"
-              : pathname === link.href || pathname.startsWith(`${link.href}/`);
+              : link.href === "/dashboard/admin"
+                ? pathname === "/dashboard/admin" || pathname === "/dashboard"
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link
               key={link.href}
