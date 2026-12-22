@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "admin:ensure": "tsx scripts/ensure-platform-admin.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

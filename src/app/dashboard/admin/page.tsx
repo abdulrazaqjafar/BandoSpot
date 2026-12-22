@@ -1,15 +1,18 @@
 ﻿import { redirect } from "next/navigation";
-import { PaymentPurpose, PaymentStatus, PayoutStatus } from "@prisma/client";
+import { PaymentMode, PaymentPurpose, PaymentStatus, PayoutStatus } from "@prisma/client";
 import { isPlatformAdmin, updateOrganizationSubscription, updatePayoutStatus } from "@/app/actions/admin";
 import { AdminTenantsFilter, type AdminOrgItem } from "@/components/dashboard/admin-tenants-filter";
 import { requireUser } from "@/lib/auth";
 import { getLocale } from "@/lib/locale";
+import { platformFeeTzs } from "@/lib/platform-fee";
 import { prisma } from "@/lib/prisma";
+import { ui } from "@/lib/ui-copy";
 
 export default async function PlatformAdminPage() {
   const user = await requireUser();
   const locale = await getLocale();
   const isSw = locale === "sw";
+  const ledger = ui(locale).adminLedger;
   if (!(await isPlatformAdmin(user.email))) {
     redirect("/dashboard");
   }
@@ -50,17 +53,16 @@ export default async function PlatformAdminPage() {
 
   const planPayments = completedPayments.filter((p) => p.purpose === PaymentPurpose.SAAS_SUBSCRIPTION);
   const voucherPayments = completedPayments.filter((p) => p.purpose === PaymentPurpose.VOUCHER_PURCHASE);
+  const platformVoucherPayments = voucherPayments.filter((p) => p.paymentMode === PaymentMode.PLATFORM);
+  const customVoucherPayments = voucherPayments.filter((p) => p.paymentMode === PaymentMode.CUSTOM_SNIPPE);
 
   const totalPlansTzs = planPayments.reduce((s, p) => s + p.amountTzs, 0);
-  const totalVoucherGrossTzs = voucherPayments.reduce((s, p) => s + p.amountTzs, 0);
-  const totalPlatformFeesTzs = voucherPayments.reduce(
-    (s, p) => s + (p.platformFeeTzs ?? Math.round(p.amountTzs * 0.03)),
+  const totalPlatformFeesTzs = platformVoucherPayments.reduce(
+    (s, p) => s + (p.platformFeeTzs ?? platformFeeTzs(p.amountTzs, PaymentMode.PLATFORM)),
     0,
   );
-  const totalOwnersNetTzs = voucherPayments.reduce(
-    (s, p) => s + (p.netAmountTzs ?? Math.round(p.amountTzs * 0.97)),
-    0,
-  );
+  const totalWalletLiabilityTzs = organizations.reduce((s, org) => s + org.walletBalanceTzs, 0);
+  const customVoucherGrossTzs = customVoucherPayments.reduce((s, p) => s + p.amountTzs, 0);
 
   const orgItems: AdminOrgItem[] = organizations.map((org) => ({
     id: org.id,
@@ -100,40 +102,45 @@ export default async function PlatformAdminPage() {
 
         <div className="rounded-2xl border border-[#10231f]/12 bg-white p-5">
           <p className="text-xs font-medium uppercase tracking-wider text-[#10231f]/60">
-            Kamisheni ya Vocha (3% Yako)
+            {ledger.platformCommission}
           </p>
           <p className="mt-2 text-2xl font-bold text-emerald-700">
             TZS {totalPlatformFeesTzs.toLocaleString()}
           </p>
           <p className="mt-1 text-xs text-[#10231f]/60">
-            Jumla ya BandoSpot: TZS {(totalPlansTzs + totalPlatformFeesTzs).toLocaleString()}
+            {ledger.platformCommissionHint(platformVoucherPayments.length)}
+          </p>
+          <p className="mt-1 text-xs text-[#10231f]/60">
+            {isSw ? "Jumla ya BandoSpot" : "BandoSpot total"}: TZS{" "}
+            {(totalPlansTzs + totalPlatformFeesTzs).toLocaleString()}
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#10231f]/12 bg-white p-5">
           <p className="text-xs font-medium uppercase tracking-wider text-[#10231f]/60">
-            Jumla ya Mauzo ya Vocha (Gross)
+            {ledger.platformWalletLiability}
           </p>
-          <p className="mt-2 text-2xl font-bold text-[#10231f]">
-            TZS {totalVoucherGrossTzs.toLocaleString()}
+          <p className="mt-2 text-2xl font-bold text-[#0f6e56]">
+            TZS {totalWalletLiabilityTzs.toLocaleString()}
           </p>
-          <p className="mt-1 text-xs text-[#10231f]/60">{voucherPayments.length} miamala ya mtandaoni</p>
+          <p className="mt-1 text-xs text-[#10231f]/60">{ledger.platformWalletLiabilityHint}</p>
         </div>
 
         <div className="rounded-2xl border border-[#10231f]/12 bg-white p-5">
           <p className="text-xs font-medium uppercase tracking-wider text-[#10231f]/60">
-            Hisa ya Wamiliki (97% Net)
+            {ledger.customSnippeGross}
           </p>
           <p className="mt-2 text-2xl font-bold text-[#10231f]">
-            TZS {totalOwnersNetTzs.toLocaleString()}
+            TZS {customVoucherGrossTzs.toLocaleString()}
           </p>
-          <p className="mt-1 text-xs text-[#10231f]/60">{isSw ? "Pesa za wamiliki wa Wi-Fi" : "Wi-Fi owner payouts & wallets"}</p>
+          <p className="mt-1 text-xs text-[#10231f]/60">{ledger.customSnippeHint(customVoucherPayments.length)}</p>
         </div>
       </div>
 
       {/* Maombi ya Kutoa Pesa (Payout Requests) */}
       <div className="rounded-2xl border border-[#10231f]/12 bg-white p-6">
         <h2 className="text-lg font-semibold text-[#10231f]">{isSw ? "Maombi ya Kutoa Pesa (Payout Requests)" : "Payout Requests"}</h2>
+        <p className="mt-1 text-sm text-[#10231f]/70">{ledger.payoutPendingHint}</p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>

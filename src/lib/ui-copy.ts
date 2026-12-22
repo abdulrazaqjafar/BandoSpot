@@ -199,6 +199,39 @@ const en = {
     dayHourLeft: (days: number, hours: number) =>
       `${days} ${days === 1 ? "day" : "days"} ${hours} ${hours === 1 ? "hour" : "hours"} remaining`,
   },
+  wallet: {
+    pageTitle: "Wallet and payouts",
+    pageDesc: "Track online voucher earnings, choose how you receive payments, and withdraw your balance.",
+    available: "Available",
+    availableFootnote: "This balance already excludes payout requests awaiting admin approval.",
+    pendingApproval: "Pending approval",
+    paidOut: "Paid out",
+    platformWalletNet: "Platform wallet earnings (net)",
+    platformGrossLine: (tzs: string) => `Platform gross: TZS ${tzs}`,
+    directSnippeGross: "Direct Snippe — not in wallet",
+    directSnippeLine: (tzs: string) => `Paid to your Snippe account · TZS ${tzs} gross`,
+    cashSalesNote: "Cash voucher sales stay 100% with you.",
+    siteBreakdownTitle: "Online earnings by site",
+    siteBreakdownDesc: "Platform sales add to your BandoSpot Wallet. Direct Snippe sales do not.",
+    platformNetCol: "Platform net (wallet)",
+    directSnippeCol: "Direct Snippe (not in wallet)",
+    payoutHistory: "Payout request history",
+    noPayouts: "No payout requests yet.",
+    pendingPayoutBanner: (tzs: string) => `TZS ${tzs} is awaiting admin approval.`,
+    availableToWithdraw: (tzs: string) => `Available to withdraw: TZS ${tzs}`,
+    noPayoutDestination: "No payout destination set",
+  },
+  adminLedger: {
+    platformCommission: "Platform voucher commission (3%)",
+    platformCommissionHint: (count: number) => `${count} PLATFORM voucher payment${count === 1 ? "" : "s"}`,
+    platformWalletLiability: "PLATFORM wallet liability",
+    platformWalletLiabilityHint: "Sum of tenant withdrawable balances (cached)",
+    customSnippeGross: "CUSTOM Snippe gross (informational)",
+    customSnippeHint: (count: number) =>
+      `${count} direct Snippe sale${count === 1 ? "" : "s"} — not held in BandoSpot Wallet`,
+    payoutPendingHint:
+      "PENDING: the amount is already deducted from the tenant wallet. Send mobile money to the destination, then Mark Paid.",
+  },
 };
 
 const sw: typeof en = {
@@ -398,6 +431,39 @@ const sw: typeof en = {
     planLegend: "Mpango wa usajili",
     minuteLeft: (count: number) => `dakika ${count} zimebaki`,
     dayHourLeft: (days: number, hours: number) => `siku ${days} na masaa ${hours} yamebaki`,
+  },
+  wallet: {
+    pageTitle: "Pochi na malipo",
+    pageDesc: "Fuatilia mapato ya vocha za mtandaoni, chagua akaunti ya kupokea, kisha toa pesa.",
+    available: "Inapatikana",
+    availableFootnote: "Salio hili tayari limeondoa maombi ya kutoa yanayosubiri idhini ya msimamizi.",
+    pendingApproval: "Inasubiri idhini",
+    paidOut: "Imelipwa",
+    platformWalletNet: "Mapato ya pochi ya jukwaa (net)",
+    platformGrossLine: (tzs: string) => `Jumla ghafi ya jukwaa: TZS ${tzs}`,
+    directSnippeGross: "Snippe moja kwa moja — haipo kwenye pochi",
+    directSnippeLine: (tzs: string) => `Imelipwa kwenye Snippe yako · TZS ${tzs} ghafi`,
+    cashSalesNote: "Mauzo ya vocha za taslimu hubaki 100% mkononi mwako.",
+    siteBreakdownTitle: "Mapato ya mtandaoni kwa site",
+    siteBreakdownDesc: "Mauzo ya jukwaa yanaongezwa kwenye pochi ya BandoSpot. Snippe moja kwa moja hayongezwi.",
+    platformNetCol: "Net ya jukwaa (pochi)",
+    directSnippeCol: "Snippe moja kwa moja (haipo kwenye pochi)",
+    payoutHistory: "Historia ya maombi ya kutoa pesa",
+    noPayouts: "Bado hujaomba kutoa pesa.",
+    pendingPayoutBanner: (tzs: string) => `TZS ${tzs} inasubiri idhini ya msimamizi.`,
+    availableToWithdraw: (tzs: string) => `Inapatikana kutoa: TZS ${tzs}`,
+    noPayoutDestination: "Hujaweka namba ya kupokea malipo",
+  },
+  adminLedger: {
+    platformCommission: "Kamisheni ya vocha ya jukwaa (3%)",
+    platformCommissionHint: (count: number) => `malipo ${count} ya vocha ya PLATFORM`,
+    platformWalletLiability: "Deni la pochi ya PLATFORM",
+    platformWalletLiabilityHint: "Jumla ya salio la kutoa kwa wamiliki (cached)",
+    customSnippeGross: "Jumla ghafi CUSTOM Snippe (taarifa)",
+    customSnippeHint: (count: number) =>
+      `mauzo ${count} ya Snippe moja kwa moja — hayashikiliwi kwenye pochi ya BandoSpot`,
+    payoutPendingHint:
+      "PENDING: kiasi tayari kimekatwa kwenye pochi ya mteja. Tuma pesa kwa namba iliyoonyeshwa, kisha Mark Paid.",
   },
 };
 

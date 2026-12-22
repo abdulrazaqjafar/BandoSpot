@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { UiCopy } from "@/lib/ui-copy";
 
 const initialState: WalletActionState = {};
 
@@ -18,18 +19,22 @@ export function WalletClient({
   hasCustomWebhookSecret,
   customWebhookUrl,
   walletBalanceTzs,
+  pendingApprovalTzs,
   payoutMethod,
   payoutPhone,
   locale,
+  labels,
 }: {
   paymentMode: "PLATFORM" | "CUSTOM_SNIPPE";
   hasCustomSnippeKey: boolean;
   hasCustomWebhookSecret: boolean;
   customWebhookUrl: string;
   walletBalanceTzs: number;
+  pendingApprovalTzs: number;
   payoutMethod: string | null;
   payoutPhone: string | null;
   locale: "sw" | "en";
+  labels: UiCopy["wallet"];
 }) {
   const [selectedMode, setSelectedMode] = useState<"PLATFORM" | "CUSTOM_SNIPPE">(paymentMode);
   const [copiedWebhook, setCopiedWebhook] = useState(false);
@@ -312,10 +317,13 @@ export function WalletClient({
                 required
               />
               <p className="mt-1.5 text-xs tabular-nums text-[#10231f]/65">
-                {isSw
-                  ? `Salio linaloweza kutolewa: TZS ${walletBalanceTzs.toLocaleString()}`
-                  : `Available to withdraw: TZS ${walletBalanceTzs.toLocaleString()}`}
+                {labels.availableToWithdraw(walletBalanceTzs.toLocaleString())}
               </p>
+              {pendingApprovalTzs > 0 ? (
+                <p className="mt-1 text-xs font-medium text-amber-800">
+                  {labels.pendingPayoutBanner(pendingApprovalTzs.toLocaleString())}
+                </p>
+              ) : null}
             </div>
 
             {payoutState.error && (

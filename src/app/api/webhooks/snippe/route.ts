@@ -44,13 +44,18 @@ export async function POST(request: Request) {
       return new Response("Missing payment reference", { status: 400 });
     }
 
-    await applySnippeEvent({
-      ...event,
-      data: {
-        ...event.data,
-        reference,
-      },
-    });
+    try {
+      await applySnippeEvent({
+        ...event,
+        data: {
+          ...event.data,
+          reference,
+        },
+      });
+    } catch (applyError) {
+      console.error("[BandoSpot Snippe Webhook] applySnippeEvent failed", { reference, orgId, applyError });
+      throw applyError;
+    }
 
     return new Response("OK", { status: 200 });
   } catch (error) {

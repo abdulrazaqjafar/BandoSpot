@@ -26,8 +26,9 @@ import {
   webhookAmountTzs,
 } from "@/lib/snippe";
 
+import { ownerNetTzs, platformFeeTzs as computePlatformFeeTzs } from "@/lib/platform-fee";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
-const PLATFORM_FEE_RATE = 0.03;
 const VOUCHER_CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 
 export type PortalContext = {
@@ -402,20 +403,42 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
         organization: true,
       },
     });
-    if (!payment || payment.status === PaymentStatus.COMPLETED) return;
+    if (!payment) return;
+
+    if (payment.status === PaymentStatus.COMPLETED) {
+      if (eventId && payment.eventId === eventId) return;
+      return;
+    }
+
     if (payment.status !== PaymentStatus.PENDING) return;
+
     if (amountTzs !== null && amountTzs !== payment.amountTzs) {
-      throw new SnippeError("Payment amount does not match the BandoSpot charge.", 400);
+      console.error("[BandoSpot fulfill] Snippe amount mismatch; settling at stored charge", {
+        reference,
+        paymentId: payment.id,
+        chargedAmountTzs: payment.amountTzs,
+        reportedAmountTzs: amountTzs,
+      });
     }
 
     const now = new Date();
     let netAmountTzs: number | null = null;
     let platformFeeTzs: number | null = null;
 
-    if (payment.purpose === PaymentPurpose.VOUCHER_PURCHASE && payment.voucher?.package && payment.siteId && payment.macAddress) {
-      const isDirectOwner = payment.paymentMode === PaymentMode.CUSTOM_SNIPPE;
-      platformFeeTzs = isDirectOwner ? 0 : Math.round(payment.amountTzs * PLATFORM_FEE_RATE);
-      netAmountTzs = Math.max(0, payment.amountTzs - platformFeeTzs);
+    if (payment.purpose === PaymentPurpose.VOUCHER_PURCHASE) {
+      if (!payment.macAddress || !payment.siteId || !payment.voucher?.package) {
+        console.error("[BandoSpot fulfill] Voucher payment not fulfillable; leaving PENDING", {
+          reference,
+          paymentId: payment.id,
+          hasMac: Boolean(payment.macAddress),
+          hasSiteId: Boolean(payment.siteId),
+          hasVoucherPackage: Boolean(payment.voucher?.package),
+        });
+        return;
+      }
+
+      platformFeeTzs = computePlatformFeeTzs(payment.amountTzs, payment.paymentMode);
+      netAmountTzs = ownerNetTzs(payment.amountTzs, payment.paymentMode);
 
       const expiresAt = new Date(now.getTime() + payment.voucher.package.durationMins * 60_000);
       await tx.voucher.update({
@@ -440,8 +463,7 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
         voucherId: payment.voucher.id,
       });
 
-      // Ongeza Platform Wallet tu kama malipo yamepitia mfuko wa BandoSpot (PLATFORM)
-      if (!isDirectOwner) {
+      if (payment.paymentMode === PaymentMode.PLATFORM) {
         await tx.organization.update({
           where: { id: payment.organizationId },
           data: {
@@ -449,9 +471,7 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
           },
         });
       }
-    }
-
-    if (payment.purpose === PaymentPurpose.SAAS_SUBSCRIPTION) {
+    } else if (payment.purpose === PaymentPurpose.SAAS_SUBSCRIPTION) {
       const currentEnd = payment.organization.subscriptionEndsAt;
       const base = currentEnd && currentEnd.getTime() > now.getTime() ? currentEnd : now;
       await tx.organization.update({
@@ -462,6 +482,13 @@ async function fulfillSnippeReference(reference: string, amountTzs: number | nul
           ...(payment.subscriptionPlan ? { subscriptionPlan: payment.subscriptionPlan } : {}),
         },
       });
+    } else {
+      console.error("[BandoSpot fulfill] Unknown payment purpose; leaving PENDING", {
+        reference,
+        paymentId: payment.id,
+        purpose: payment.purpose,
+      });
+      return;
     }
 
     const claimed = await tx.payment.updateMany({

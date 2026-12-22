@@ -22,17 +22,23 @@ export async function updatePayoutStatus(formData: FormData) {
 
   if (!payoutId || (action !== "PAID" && action !== "REJECTED")) return;
 
-  await prisma.$transaction(async (tx) => {
-    const req = await tx.payoutRequest.findUnique({ where: { id: payoutId } });
-    if (!req || req.status !== PayoutStatus.PENDING) return;
+  const nextStatus = action === "PAID" ? PayoutStatus.PAID : PayoutStatus.REJECTED;
 
-    await tx.payoutRequest.update({
+  await prisma.$transaction(async (tx) => {
+    const req = await tx.payoutRequest.findUnique({
       where: { id: payoutId },
+      select: { organizationId: true, amountTzs: true },
+    });
+    if (!req) return;
+
+    const claimed = await tx.payoutRequest.updateMany({
+      where: { id: payoutId, status: PayoutStatus.PENDING },
       data: {
-        status: action === "PAID" ? PayoutStatus.PAID : PayoutStatus.REJECTED,
+        status: nextStatus,
         ...(reference ? { reference } : {}),
       },
     });
+    if (claimed.count !== 1) return;
 
     if (action === "REJECTED") {
       await tx.organization.update({
