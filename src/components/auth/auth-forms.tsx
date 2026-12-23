@@ -401,7 +401,7 @@ export function LoginForm({
             id="email"
             name="email"
             type="email"
-            placeholder="you@business.co.tz"
+            placeholder={adminPortal ? "ADMIN_EMAIL on server (.env)" : "you@business.co.tz"}
             autoComplete="email"
             maxLength={120}
             className={`h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:bg-white ${focusRing}`}

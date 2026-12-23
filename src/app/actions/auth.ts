@@ -6,7 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolvePostLoginPath } from "@/lib/post-login-path";
-import { isPlatformAdminEmail } from "@/lib/platform-admin";
+import { isPlatformAdminUser } from "@/lib/platform-admin-server";
 import { Role } from "@prisma/client";
 import { trialEndsAtFrom } from "@/lib/access";
 import { clearSession, createSession } from "@/lib/auth";
@@ -233,7 +233,7 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
     return { message: ui(locale).actions.emailPassword };
   }
 
-  if (adminPortal && !isPlatformAdminEmail(user.email)) {
+  if (adminPortal && !(await isPlatformAdminUser(user.email))) {
     recordFailedAttempt(rateKey);
     return { message: ui(locale).actions.emailPassword };
   }
@@ -248,7 +248,7 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
     : typeof nextRaw === "string" && nextRaw.startsWith("/dashboard")
       ? nextRaw
       : null;
-  const destination = resolvePostLoginPath(user.email, nextHint);
+  const destination = await resolvePostLoginPath(user.email, nextHint);
 
   const sent = await sendLoginOtpEmail({
     to: user.email,
@@ -383,7 +383,7 @@ export async function verifyLoginOtp(_state: AuthState, formData: FormData): Pro
     select: { email: true },
   });
   const email = (dbUser?.email ?? payload.email).trim().toLowerCase();
-  const destination = resolvePostLoginPath(
+  const destination = await resolvePostLoginPath(
     email,
     typeof payload.next === "string" ? payload.next : null,
   );

@@ -2,10 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPlatformAdminEmail } from "@/lib/platform-admin";
 import { readSession, SESSION_COOKIE } from "@/lib/session";
 
-function defaultDashboardForSession(session: { email?: string } | null) {
-  return session?.email && isPlatformAdminEmail(session.email)
-    ? "/dashboard/admin"
-    : "/dashboard";
+function sessionIsPlatformAdmin(session: { email?: string; platformAdmin?: boolean } | null) {
+  if (!session) return false;
+  if (session.platformAdmin) return true;
+  return session.email ? isPlatformAdminEmail(session.email) : false;
+}
+
+function defaultDashboardForSession(session: { email?: string; platformAdmin?: boolean } | null) {
+  return sessionIsPlatformAdmin(session) ? "/dashboard/admin" : "/dashboard";
 }
 
 export async function proxy(request: NextRequest) {
@@ -14,7 +18,7 @@ export async function proxy(request: NextRequest) {
   const isDashboard = pathname.startsWith("/dashboard");
   const isAdminPortal = pathname === "/admin";
   const isAuthPage = pathname === "/login" || pathname === "/register";
-  const platformAdmin = session?.email ? isPlatformAdminEmail(session.email) : false;
+  const platformAdmin = sessionIsPlatformAdmin(session);
 
   if (isDashboard && !session) {
     const login = pathname.startsWith("/dashboard/admin")

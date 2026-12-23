@@ -5,6 +5,7 @@ export const SESSION_COOKIE = "bandospot_session";
 export type SessionPayload = {
   sub: string;
   email?: string;
+  platformAdmin?: boolean;
 };
 
 function authSecret() {
@@ -15,9 +16,12 @@ function authSecret() {
   return new TextEncoder().encode(secret);
 }
 
-export async function signSession(userId: string, email?: string) {
+export async function signSession(userId: string, email?: string, platformAdmin?: boolean) {
   const normalized = email?.trim().toLowerCase();
-  return new SignJWT(normalized ? { email: normalized } : {})
+  const claims: Record<string, string | boolean> = {};
+  if (normalized) claims.email = normalized;
+  if (platformAdmin) claims.platformAdmin = true;
+  return new SignJWT(Object.keys(claims).length ? claims : {})
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -34,7 +38,8 @@ export async function readSession(token: string | undefined) {
       typeof payload.email === "string" && payload.email.includes("@")
         ? payload.email.trim().toLowerCase()
         : undefined;
-    return { sub: payload.sub, email } satisfies SessionPayload;
+    const platformAdmin = payload.platformAdmin === true;
+    return { sub: payload.sub, email, platformAdmin } satisfies SessionPayload;
   } catch {
     return null;
   }

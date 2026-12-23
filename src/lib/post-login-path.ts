@@ -1,10 +1,13 @@
 import "server-only";
 
-import { isPlatformAdminEmail } from "@/lib/platform-admin";
+import { isPlatformAdminUser } from "@/lib/platform-admin-server";
 
 /** Where to send the user after a successful login or OTP verify. */
-export function resolvePostLoginPath(email: string, next: string | null | undefined): string {
-  const platformAdmin = isPlatformAdminEmail(email);
+export async function resolvePostLoginPath(
+  email: string,
+  next: string | null | undefined,
+): Promise<string> {
+  const platformAdmin = await isPlatformAdminUser(email);
   const safeNext =
     typeof next === "string" && next.startsWith("/dashboard") && !next.startsWith("//")
       ? next

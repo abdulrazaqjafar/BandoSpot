@@ -6,7 +6,7 @@ import { cache } from "react";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { readSession, SESSION_COOKIE, signSession } from "@/lib/session";
-import { isPlatformAdmin } from "@/app/actions/admin";
+import { isPlatformAdminUser } from "@/lib/platform-admin-server";
 import { getAccessState, isOwner, type AccessState } from "@/lib/access";
 
 export type CurrentUser = {
@@ -25,7 +25,8 @@ export async function createSession(userId: string) {
     where: { id: userId },
     select: { email: true },
   });
-  const token = await signSession(userId, user?.email);
+  const platformAdmin = user?.email ? await isPlatformAdminUser(user.email) : false;
+  const token = await signSession(userId, user?.email, platformAdmin);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -51,7 +52,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   });
   if (!user) return null;
 
-  const platformAdmin = await isPlatformAdmin(user.email);
+  const platformAdmin = await isPlatformAdminUser(user.email);
   const access: AccessState = platformAdmin
     ? { allowed: true, kind: "platform_admin" }
     : getAccessState(user.organization);
