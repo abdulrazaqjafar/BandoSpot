@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import {
   ArrowRight,
@@ -209,7 +208,6 @@ export function LoginForm({ next }: { next?: string }) {
   const locale = useLocale();
   const isSw = locale === "sw";
   const t = messages(locale);
-  const router = useRouter();
   const [loginState, loginAction] = useActionState<AuthState, FormData>(login, {});
   const [otpState, otpAction] = useActionState<AuthState, FormData>(verifyLoginOtp, {});
   const [resetToPassword, setResetToPassword] = useState(false);
@@ -243,20 +241,6 @@ export function LoginForm({ next }: { next?: string }) {
   const activeOtp = !resetToPassword && Boolean(otpState.otpRequired || loginState.otpRequired);
   const challengeToken = otpState.challengeToken || loginState.challengeToken || "";
   const maskedEmail = otpState.maskedEmail || loginState.maskedEmail || "";
-
-  useEffect(() => {
-    if (
-      !isVerifyingOtp &&
-      activeOtp &&
-      !otpState.message &&
-      !otpState.errors?.code &&
-      otpState.otpRequired === undefined &&
-      otpState.challengeToken === undefined &&
-      lastSubmittedCodeRef.current.length === 6
-    ) {
-      router.replace("/dashboard");
-    }
-  }, [isVerifyingOtp, activeOtp, otpState, router]);
 
   const submitOtpCode = (codeValue: string) => {
     const clean = codeValue.replace(/\D/g, "").slice(0, 6);
