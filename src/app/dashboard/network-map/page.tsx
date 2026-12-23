@@ -6,14 +6,14 @@ import {
   type RouterHealthRow,
   type TodayCollectionRow,
 } from "@/components/dashboard/network-map-view";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { prisma } from "@/lib/prisma";
 import { PaymentStatus, Role } from "@prisma/client";
 
 const ONLINE_MS = 5 * 60 * 1000;
 
 async function NetworkMapPanel() {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const isCashier = user.role === Role.SITE_CASHIER;
   const siteScope = isCashier
     ? { id: user.assignedSiteId ?? "unassigned", organizationId: user.organizationId }

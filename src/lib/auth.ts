@@ -6,6 +6,7 @@ import { cache } from "react";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { readSession, SESSION_COOKIE, signSession } from "@/lib/session";
+import { isPlatformAdmin } from "@/app/actions/admin";
 import { getAccessState, isOwner, type AccessState } from "@/lib/access";
 
 export type CurrentUser = {
@@ -46,6 +47,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   });
   if (!user) return null;
 
+  const platformAdmin = await isPlatformAdmin(user.email);
+  const access: AccessState = platformAdmin
+    ? { allowed: true, kind: "platform_admin" }
+    : getAccessState(user.organization);
+
   return {
     id: user.id,
     name: user.name,
@@ -54,7 +60,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     organizationId: user.organizationId,
     assignedSiteId: user.assignedSiteId,
     organizationName: user.organization.name,
-    access: getAccessState(user.organization),
+    access,
   };
 });
 

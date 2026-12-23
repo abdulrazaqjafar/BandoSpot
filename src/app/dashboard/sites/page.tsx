@@ -3,7 +3,7 @@ import { PageLoading } from "@/components/ui/page-loading";
 import Link from "next/link";
 import { CreateSiteForm, ManageSiteForm } from "@/components/sites/site-forms";
 import { accessDeniedMessage, isOwner } from "@/lib/access";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +11,7 @@ import { salesSiteFilter } from "@/lib/sales-scope";
 import { PageHeader } from "@/components/ui/page-header";
 
 async function SitesPanel() {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const locale = await getLocale();
   const t = ui(locale).dash;
   const owner = isOwner(user.role);

@@ -6,7 +6,7 @@ import {
   type VoucherCodeRow,
 } from "@/components/vouchers/vouchers-catalog-view";
 import { accessDeniedMessage, isOwner } from "@/lib/access";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { formatTzs, formatWhen } from "@/lib/packages";
 import { ui } from "@/lib/ui-copy";
@@ -16,7 +16,7 @@ import { listCashBatches } from "@/lib/voucher-batches";
 import { Role, VoucherStatus } from "@prisma/client";
 
 async function VouchersPanel() {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const locale = await getLocale();
   const t = ui(locale).dash;
   const owner = isOwner(user.role);

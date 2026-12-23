@@ -6,14 +6,14 @@ import {
   type PackageTableItem,
 } from "@/components/packages/packages-catalog-view";
 import { accessDeniedMessage } from "@/lib/access";
-import { requireOwner } from "@/lib/auth";
+import { guardTenantOwner } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { formatDuration } from "@/lib/packages";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
 
 async function PackagesPanel() {
-  const user = await requireOwner();
+  const user = await guardTenantOwner();
   const locale = await getLocale();
   const t = ui(locale).dash;
   const denied = accessDeniedMessage(user.access, locale);

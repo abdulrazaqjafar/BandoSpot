@@ -62,10 +62,11 @@ export default async function PlatformAdminPage() {
     (s, p) => s + (p.platformFeeTzs ?? platformFeeTzs(p.amountTzs, PaymentMode.PLATFORM)),
     0,
   );
-  const totalWalletLiabilityTzs = organizations.reduce((s, org) => s + org.walletBalanceTzs, 0);
+  const tenantOrganizations = organizations.filter((org) => org.id !== user.organizationId);
+  const totalWalletLiabilityTzs = tenantOrganizations.reduce((s, org) => s + org.walletBalanceTzs, 0);
   const customVoucherGrossTzs = customVoucherPayments.reduce((s, p) => s + p.amountTzs, 0);
 
-  const orgItems: AdminOrgItem[] = organizations.map((org) => ({
+  const orgItems: AdminOrgItem[] = tenantOrganizations.map((org) => ({
     id: org.id,
     name: org.name,
     subscriptionPlan: org.subscriptionPlan ? String(org.subscriptionPlan) : null,

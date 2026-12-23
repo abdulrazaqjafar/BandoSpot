@@ -5,7 +5,7 @@
  * Usage: npx tsx scripts/ensure-platform-admin.ts
  */
 import { hash } from "bcryptjs";
-import { PrismaClient, Role } from "@prisma/client";
+import { PrismaClient, Role, SubscriptionStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -31,12 +31,26 @@ async function main() {
   const now = new Date();
   const existing = await prisma.user.findUnique({ where: { email } });
 
+  const orgSubscription = {
+    name: "BandoSpot Platform",
+    subscriptionUnlimited: true,
+    subscriptionStatus: SubscriptionStatus.ACTIVE,
+    subscriptionEndsAt: null,
+    subscriptionPlan: null,
+  };
+
   if (existing) {
-    await prisma.user.update({
-      where: { id: existing.id },
-      data: { passwordHash, role: Role.TENANT_OWNER },
-    });
-    console.log(`Updated password for platform admin: ${email}`);
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: existing.id },
+        data: { passwordHash, role: Role.TENANT_OWNER },
+      }),
+      prisma.organization.update({
+        where: { id: existing.organizationId },
+        data: orgSubscription,
+      }),
+    ]);
+    console.log(`Updated platform admin + exempt org subscription: ${email}`);
     return;
   }
 
@@ -48,7 +62,7 @@ async function main() {
       role: Role.TENANT_OWNER,
       organization: {
         create: {
-          name: "BandoSpot Platform Admin",
+          ...orgSubscription,
           trialEndsAt: trialEndsAtFrom(now),
         },
       },

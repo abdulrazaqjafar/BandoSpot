@@ -6,6 +6,7 @@ export type AccessState =
   | { allowed: true; kind: "trial"; daysLeft: number }
   | { allowed: true; kind: "subscription" }
   | { allowed: true; kind: "unlimited" }
+  | { allowed: true; kind: "platform_admin" }
   | { allowed: false; kind: "trial_ended" | "subscription_inactive" };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

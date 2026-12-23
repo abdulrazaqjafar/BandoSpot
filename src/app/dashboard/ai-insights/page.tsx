@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/ui/page-loading";
 import { AiAlertActions } from "@/components/dashboard/ai-alert-actions";
 import { isOwner } from "@/lib/access";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { loadInsights } from "@/lib/ai-insights";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -17,7 +17,7 @@ function gaugeColor(percent: number, pressured: boolean) {
 }
 
 async function InsightsPanel() {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const t = messages(await getLocale());
   const owner = isOwner(user.role);
   const { report, cards } = await loadInsights(user);

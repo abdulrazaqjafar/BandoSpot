@@ -1,5 +1,5 @@
 ﻿import { PaymentMode, PaymentPurpose, PaymentStatus, PayoutStatus } from "@prisma/client";
-import { requireOwner } from "@/lib/auth";
+import { guardTenantOwner } from "@/lib/platform-admin-dashboard";
 import { decryptSecret } from "@/lib/crypto";
 import { getLocale } from "@/lib/locale";
 import { ownerNetTzs } from "@/lib/platform-fee";
@@ -14,7 +14,7 @@ function platformPaymentNet(p: { amountTzs: number; netAmountTzs: number | null 
 }
 
 export default async function WalletPage() {
-  const user = await requireOwner();
+  const user = await guardTenantOwner();
   const locale = await getLocale();
   const w = ui(locale).wallet;
 

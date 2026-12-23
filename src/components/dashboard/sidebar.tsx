@@ -26,7 +26,8 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
   const locale = await getLocale();
   const t = messages(locale);
   const owner = isOwner(user.role);
-  const platformAdmin = await isPlatformAdmin(user.email);
+  const platformAdmin =
+    user.access.kind === "platform_admin" || (await isPlatformAdmin(user.email));
   const banner = platformAdmin
     ? t.superAdminBanner
     : user.access.kind === "unlimited"
@@ -37,7 +38,9 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
           : t.subscriptionActive
         : user.access.kind === "trial_ended"
           ? t.trialEnded
-          : t.subscriptionInactive;
+          : user.access.kind === "platform_admin"
+            ? t.superAdminBanner
+            : t.subscriptionInactive;
 
   const navLabels = t.nav as Record<string, string>;
   const tenantLinks = hrefs
@@ -54,7 +57,10 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
           href: "/dashboard/admin",
           label: navLabels.platformAdmin ?? "Platform admin",
         },
-        ...tenantLinks,
+        {
+          href: "/dashboard/profile",
+          label: t.profile.title,
+        },
       ]
     : [
         {
@@ -67,6 +73,7 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
   return (
     <SidebarNav
       links={links}
+      mode={platformAdmin ? "platform" : "tenant"}
       organizationName={platformAdmin ? "BandoSpot Platform" : user.organizationName}
       userName={user.name}
       roleLabel={platformAdmin ? t.superAdmin : owner ? t.owner : t.cashier}

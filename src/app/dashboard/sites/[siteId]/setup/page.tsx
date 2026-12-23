@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import { PageLoading } from "@/components/ui/page-loading";
 import { SetupWizard } from "@/components/sites/setup-wizard";
 import { WifiSsidForm } from "@/components/sites/wifi-ssid-form";
-import { requireOwner } from "@/lib/auth";
+import { guardTenantOwner } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 import { buildHotspotLoginHtml, buildMikrotikCliScript, radiusServerAddress } from "@/lib/vendors/mikrotik";
 
 async function SetupPanel({ params }: { params: Promise<{ siteId: string }> }) {
-  const user = await requireOwner();
+  const user = await guardTenantOwner();
   const locale = await getLocale();
   const isSw = locale === "sw";
   const { siteId } = await params;

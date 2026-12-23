@@ -4,14 +4,14 @@ import { CreateCashierForm, RemoveCashierButton } from "@/components/cashiers/ca
 import { ResetCashierPasswordForm } from "@/components/profile/password-forms";
 import { messages } from "@/lib/i18n";
 import { accessDeniedMessage } from "@/lib/access";
-import { requireOwner } from "@/lib/auth";
+import { guardTenantOwner } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/ui/page-header";
 
 async function CashiersPanel() {
-  const user = await requireOwner();
+  const user = await guardTenantOwner();
   const locale = await getLocale();
   const t = ui(locale).dash;
   const profile = messages(locale).profile;

@@ -3,7 +3,7 @@ import { PageLoading } from "@/components/ui/page-loading";
 import { LiveAnalyticsPanel } from "@/components/dashboard/live-analytics-panel";
 import { Role } from "@prisma/client";
 import { isOwner } from "@/lib/access";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { prisma } from "@/lib/prisma";
 import { ui } from "@/lib/ui-copy";
@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 const ONLINE_MS = 5 * 60 * 1000;
 
 async function DevicesPanel() {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const t = ui(await getLocale()).dash;
   const owner = isOwner(user.role);
   const sessions = await prisma.deviceSession.findMany({

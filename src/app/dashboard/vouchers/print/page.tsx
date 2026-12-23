@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/ui/page-loading";
 import Link from "next/link";
 import { VoucherSheet } from "@/components/vouchers/voucher-sheet";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { ui } from "@/lib/ui-copy";
 import { formatTzs, formatWhen } from "@/lib/packages";
@@ -14,7 +14,7 @@ const MULT = "\u00D7";
 const SEP = " \u00B7 ";
 
 async function PrintPanel({ searchParams }: { searchParams: Promise<{ batch?: string }> }) {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const locale = await getLocale();
   const t = ui(locale).dash;
   const batchId = (await searchParams).batch;

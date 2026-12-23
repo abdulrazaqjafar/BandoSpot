@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/ui/page-loading";
 import { SubscriptionPlan } from "@prisma/client";
 import { BillingCheckout } from "@/components/billing/billing-checkout";
-import { requireOwner } from "@/lib/auth";
+import { guardTenantOwner } from "@/lib/platform-admin-dashboard";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { formatWhen } from "@/lib/packages";
@@ -16,7 +16,7 @@ function planLabel(plan: SubscriptionPlan | null, fallback: string) {
 }
 
 async function BillingPanel() {
-  const user = await requireOwner();
+  const user = await guardTenantOwner();
   const locale = await getLocale();
   const t = messages(locale);
   const copy = ui(locale).dash;

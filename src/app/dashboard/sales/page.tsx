@@ -2,7 +2,7 @@
 import { PageLoading } from "@/components/ui/page-loading";
 import Link from "next/link";
 import { PaymentPurpose, PaymentStatus, Role, SoldVia, VoucherStatus } from "@prisma/client";
-import { requireUser } from "@/lib/auth";
+import { guardTenantDashboard } from "@/lib/platform-admin-dashboard";
 import { getLocale } from "@/lib/locale";
 import { formatTzs } from "@/lib/packages";
 import { ui } from "@/lib/ui-copy";
@@ -29,7 +29,7 @@ async function SalesPanel({
 }: {
   searchParams: Promise<{ site?: string; method?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await guardTenantDashboard();
   const t = ui(await getLocale()).dash;
   const query = await searchParams;
   const method = methodOf(query.method);

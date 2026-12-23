@@ -18,12 +18,14 @@ import {
   Wifi,
   X,
   Shield,
+  UserCircle,
   type LucideIcon,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
 import type { Locale } from "@/lib/i18n";
 
@@ -40,6 +42,7 @@ const icons: Record<string, LucideIcon> = {
   "/dashboard/billing": CreditCard,
   "/dashboard/ai-insights": Sparkles,
   "/dashboard/admin": Shield,
+  "/dashboard/profile": UserCircle,
 };
 
 function PendingMark() {
@@ -50,6 +53,7 @@ function PendingMark() {
 
 export function SidebarNav({
   links,
+  mode = "tenant",
   organizationName,
   userName,
   roleLabel,
@@ -61,6 +65,7 @@ export function SidebarNav({
   logoutAction,
 }: {
   links: { href: string; label: string }[];
+  mode?: "tenant" | "platform";
   organizationName: string;
   userName: string;
   roleLabel: string;
@@ -73,6 +78,16 @@ export function SidebarNav({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const platform = mode === "platform";
+  const shellClass = platform
+    ? "bg-linear-to-b from-[#1f1440] via-[#171030] to-[#0f0c1f] text-[#f8f4ec]"
+    : "bg-[#10231f] text-[#f4f1ea]";
+  const bannerClass = platform
+    ? "bg-[#352560] text-[#f8efd6] ring-1 ring-[#e8a317]/50"
+    : accessAllowed
+      ? "bg-[#e8a317] text-[#10231f]"
+      : "bg-[#9b2c2c] text-white";
+  const accent = platform ? "#c9a227" : "#e8a317";
 
   useEffect(() => {
     setOpen(false);
@@ -111,13 +126,18 @@ export function SidebarNav({
               href={link.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+              className={cn(
+                "relative flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
                 active
-                  ? "bg-white/12 font-semibold text-white shadow-[inset_3px_0_0_#e8a317]"
-                  : "text-white/72 hover:bg-white/8 hover:text-white"
-              }`}
+                  ? "bg-white/12 font-semibold text-white shadow-[inset_3px_0_0_var(--nav-accent)]"
+                  : "text-white/72 hover:bg-white/8 hover:text-white",
+              )}
+              style={active ? ({ "--nav-accent": accent } as CSSProperties) : undefined}
             >
-              <Icon className={`size-4 shrink-0 ${active ? "text-[#e8a317]" : "text-white/55"}`} />
+              <Icon
+                className={cn("size-4 shrink-0", active ? "" : "text-white/55")}
+                style={active ? { color: accent } : undefined}
+              />
               <span className="truncate">{link.label}</span>
               <PendingMark />
             </Link>
@@ -158,7 +178,12 @@ export function SidebarNav({
   return (
     <>
       {/* Mobile Top Bar (< md) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/10 bg-[#10231f] px-4 py-3 text-[#f4f1ea] print:hidden md:hidden">
+      <header
+        className={cn(
+          "sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 print:hidden md:hidden",
+          shellClass,
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-white/15">
             <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-6 object-contain" />
@@ -193,14 +218,28 @@ export function SidebarNav({
             onClick={() => setOpen(false)}
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
           />
-          <div className="relative z-10 flex h-full w-[82%] max-w-xs flex-col overflow-y-auto bg-[#10231f] text-[#f4f1ea] shadow-2xl">
+          <div
+            className={cn(
+              "relative z-10 flex h-full w-[82%] max-w-xs flex-col overflow-y-auto shadow-2xl",
+              shellClass,
+            )}
+          >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
               <div className="min-w-0">
                 <p className="flex items-center gap-2.5 text-base font-semibold">
-                  <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-white/15">
-                    <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-5 object-contain" />
+                  <span
+                    className={cn(
+                      "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-white/15",
+                      platform ? "bg-[#e8a317]/15" : "bg-white",
+                    )}
+                  >
+                    {platform ? (
+                      <Shield className="size-4 text-[#e8a317]" aria-hidden />
+                    ) : (
+                      <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-5 object-contain" />
+                    )}
                   </span>
-                  <span>BandoSpot</span>
+                  <span>{platform ? "Platform" : "BandoSpot"}</span>
                 </p>
                 <p className="mt-1 truncate text-xs text-white/75">{organizationName}</p>
               </div>
@@ -214,11 +253,7 @@ export function SidebarNav({
               </button>
             </div>
             {banner ? (
-              <div
-                className={`mx-3 mt-3 rounded-xl px-3 py-2 text-xs font-medium ${
-                  accessAllowed ? "bg-[#e8a317] text-[#10231f]" : "bg-[#9b2c2c] text-white"
-                }`}
-              >
+              <div className={cn("mx-3 mt-3 rounded-xl px-3 py-2 text-xs font-medium", bannerClass)}>
                 {banner}
               </div>
             ) : null}
@@ -229,24 +264,33 @@ export function SidebarNav({
       ) : null}
 
       {/* Desktop Sticky Sidebar (>= md) */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-[#10231f] text-[#f4f1ea] print:hidden md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
+      <aside
+        className={cn(
+          "hidden w-64 shrink-0 flex-col print:hidden md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto",
+          shellClass,
+          platform && "ring-1 ring-[#e8a317]/25",
+        )}
+      >
         <div className="border-b border-white/10 px-5 py-5">
           <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-            <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-white/15">
-              <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-6 object-contain" />
+            <span
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-white/15",
+                platform ? "bg-[#e8a317]/15" : "bg-white",
+              )}
+            >
+              {platform ? (
+                <Shield className="size-5 text-[#e8a317]" aria-hidden />
+              ) : (
+                <img src="/images/bandospot-icon.png" alt="BandoSpot" className="size-6 object-contain" />
+              )}
             </span>
-            <span>BandoSpot</span>
+            <span>{platform ? "Platform" : "BandoSpot"}</span>
           </p>
           <p className="mt-3 truncate text-sm text-white/80">{organizationName}</p>
         </div>
         {banner ? (
-          <div
-            className={`mx-4 mt-4 rounded-xl px-3 py-2 text-sm font-medium ${
-              accessAllowed ? "bg-[#e8a317] text-[#10231f]" : "bg-[#9b2c2c] text-white"
-            }`}
-          >
-            {banner}
-          </div>
+          <div className={cn("mx-4 mt-4 rounded-xl px-3 py-2 text-sm font-medium", bannerClass)}>{banner}</div>
         ) : null}
         <NavItems />
         <AccountFooter />
