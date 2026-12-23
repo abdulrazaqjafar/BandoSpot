@@ -38,9 +38,7 @@ export async function Sidebar({ user }: { user: CurrentUser }) {
           : t.subscriptionActive
         : user.access.kind === "trial_ended"
           ? t.trialEnded
-          : user.access.kind === "platform_admin"
-            ? t.superAdminBanner
-            : t.subscriptionInactive;
+          : t.subscriptionInactive;
 
   const navLabels = t.nav as Record<string, string>;
   const tenantLinks = hrefs
