@@ -16,10 +16,7 @@ export async function isPlatformAdminUser(email: string | undefined | null): Pro
     where: {
       email: normalized,
       role: Role.TENANT_OWNER,
-      organization: {
-        name: PLATFORM_ORG_NAME,
-        subscriptionUnlimited: true,
-      },
+      organization: { name: PLATFORM_ORG_NAME },
     },
     select: { id: true },
   });

@@ -1,5 +1,4 @@
 ﻿import { redirect } from "next/navigation";
-import { isPlatformAdmin } from "@/app/actions/admin";
 import { AdminAuditFeed } from "@/components/dashboard/admin/admin-audit-feed";
 import { AdminKpiRow } from "@/components/dashboard/admin/admin-kpi-row";
 import { AdminNetworkHealth } from "@/components/dashboard/admin/admin-network-health";
@@ -12,7 +11,7 @@ import { ui } from "@/lib/ui-copy";
 
 export default async function PlatformAdminPage() {
   const user = await requireUser();
-  if (!(await isPlatformAdmin(user.email))) {
+  if (user.access.kind !== "platform_admin") {
     redirect("/dashboard");
   }
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { sessionCookieOptions } from "@/lib/session-cookie";
 import { readSession, SESSION_COOKIE, signSession } from "@/lib/session";
 import { isPlatformAdminUser } from "@/lib/platform-admin-server";
 import { getAccessState, isOwner, type AccessState } from "@/lib/access";
@@ -28,17 +29,12 @@ export async function createSession(userId: string) {
   const platformAdmin = user?.email ? await isPlatformAdminUser(user.email) : false;
   const token = await signSession(userId, user?.email, platformAdmin);
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-  });
+  jar.set({ ...sessionCookieOptions(), value: token });
 }
 
 export async function clearSession() {
   const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
+  jar.delete(sessionCookieOptions());
 }
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
