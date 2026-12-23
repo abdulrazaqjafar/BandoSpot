@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolvePostLoginPath } from "@/lib/post-login-path";
+import { isPlatformAdminEmail } from "@/lib/platform-admin";
 import { Role } from "@prisma/client";
 import { trialEndsAtFrom } from "@/lib/access";
 import { clearSession, createSession } from "@/lib/auth";
@@ -225,7 +226,14 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
   const targetHash = user ? user.passwordHash : DUMMY_HASH;
   const passwordValid = await compare(parsed.data.password, targetHash);
 
+  const adminPortal = formData.get("adminPortal") === "1";
+
   if (!user || !passwordValid) {
+    recordFailedAttempt(rateKey);
+    return { message: ui(locale).actions.emailPassword };
+  }
+
+  if (adminPortal && !isPlatformAdminEmail(user.email)) {
     recordFailedAttempt(rateKey);
     return { message: ui(locale).actions.emailPassword };
   }
@@ -235,8 +243,11 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
   const otpCode = String(randomInt(100000, 1000000));
   const otpHash = hashOtpCode(user.id, otpCode);
   const nextRaw = formData.get("next");
-  const nextHint =
-    typeof nextRaw === "string" && nextRaw.startsWith("/dashboard") ? nextRaw : null;
+  const nextHint = adminPortal
+    ? "/dashboard/admin"
+    : typeof nextRaw === "string" && nextRaw.startsWith("/dashboard")
+      ? nextRaw
+      : null;
   const destination = resolvePostLoginPath(user.email, nextHint);
 
   const sent = await sendLoginOtpEmail({

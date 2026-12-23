@@ -12,11 +12,14 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value);
   const isDashboard = pathname.startsWith("/dashboard");
+  const isAdminPortal = pathname === "/admin";
   const isAuthPage = pathname === "/login" || pathname === "/register";
   const platformAdmin = session?.email ? isPlatformAdminEmail(session.email) : false;
 
   if (isDashboard && !session) {
-    const login = new URL("/login", request.url);
+    const login = pathname.startsWith("/dashboard/admin")
+      ? new URL("/admin", request.url)
+      : new URL("/login", request.url);
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
   }
@@ -25,7 +28,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard/admin", request.url));
   }
 
-  if (isAuthPage && session) {
+  if ((isAuthPage || isAdminPortal) && session) {
     return NextResponse.redirect(
       new URL(defaultDashboardForSession(session), request.url),
     );
@@ -35,5 +38,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/login", "/register", "/admin"],
 };

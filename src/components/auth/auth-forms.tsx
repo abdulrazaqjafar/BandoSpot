@@ -23,14 +23,17 @@ import { messages } from "@/lib/i18n";
 
 const SEP = " \u00B7 ";
 
-function Submit({ label }: { label: string }) {
+function Submit({ label, admin }: { label: string; admin?: boolean }) {
   const { pending } = useFormStatus();
   const wait = messages(useLocale()).auth.wait;
+  const btnClass = admin
+    ? "mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1f1440] px-5 text-sm font-bold text-[#f8efd6] shadow-[0_12px_28px_-10px_rgba(31,20,64,0.45)] transition hover:bg-[#2a1a52] active:scale-[0.99] disabled:opacity-60"
+    : "mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844] active:scale-[0.99] disabled:opacity-60";
   return (
     <button
       type="submit"
       disabled={pending}
-      className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844] active:scale-[0.99] disabled:opacity-60"
+      className={btnClass}
     >
       {pending ? (
         <>
@@ -204,7 +207,13 @@ export function RegisterForm() {
   );
 }
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({
+  next,
+  adminPortal = false,
+}: {
+  next?: string;
+  adminPortal?: boolean;
+}) {
   const locale = useLocale();
   const isSw = locale === "sw";
   const t = messages(locale);
@@ -273,14 +282,23 @@ export function LoginForm({ next }: { next?: string }) {
     submitOtpCode(otpCode);
   };
 
+  const accent = adminPortal ? "#6b4a12" : "#0f6e56";
+  const focusRing = adminPortal ? "focus:border-[#6b4a12]" : "focus:border-[#0f6e56]";
+  const otpBannerClass = adminPortal
+    ? "rounded-2xl border border-[#e8a317]/35 bg-[#f8f4ec] p-3.5 text-xs leading-5 text-[#1f1440]"
+    : "rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs leading-5 text-emerald-950";
+  const submitBtnClass = adminPortal
+    ? "mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1f1440] px-5 text-sm font-bold text-[#f8efd6] shadow-[0_12px_28px_-10px_rgba(31,20,64,0.45)] transition hover:bg-[#2a1a52] active:scale-[0.99] disabled:opacity-60"
+    : "mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844] active:scale-[0.99] disabled:opacity-60";
+
   if (activeOtp && challengeToken) {
     return (
       <form onSubmit={handleOtpSubmit} noValidate className="flex flex-col gap-4">
         <input type="hidden" name="challengeToken" value={challengeToken} />
         <input type="hidden" name="maskedEmail" value={maskedEmail} />
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs leading-5 text-emerald-950">
-          <div className="flex items-center gap-2 font-bold text-[#0f6e56]">
+        <div className={otpBannerClass}>
+          <div className="flex items-center gap-2 font-bold" style={{ color: accent }}>
             <ShieldCheck className="size-4 shrink-0" />
             <span>
               {isSw ? "Thibitisha Msimbo wa Usalama (2FA)" : "Two-Factor Verification (2FA)"}
@@ -311,7 +329,7 @@ export function LoginForm({ next }: { next?: string }) {
               onChange={(e) => handleOtpChange(e.target.value)}
               disabled={isVerifyingOtp}
               autoFocus
-              className="h-12 rounded-xl border-slate-300 bg-slate-50/50 pl-10 font-mono text-lg font-extrabold tracking-[0.35em] focus:border-[#0f6e56] focus:bg-white"
+              className={`h-12 rounded-xl border-slate-300 bg-slate-50/50 pl-10 font-mono text-lg font-extrabold tracking-[0.35em] focus:bg-white ${focusRing}`}
               required
             />
           </div>
@@ -336,11 +354,7 @@ export function LoginForm({ next }: { next?: string }) {
           </div>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={isVerifyingOtp || otpCode.length !== 6}
-          className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0f6e56] px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(15,110,86,0.55)] transition hover:bg-[#0b5844] active:scale-[0.99] disabled:opacity-60"
-        >
+        <button type="submit" disabled={isVerifyingOtp || otpCode.length !== 6} className={submitBtnClass}>
           {isVerifyingOtp ? (
             <>
               <Loader2 className="size-4 animate-spin" />
@@ -357,7 +371,11 @@ export function LoginForm({ next }: { next?: string }) {
         <button
           type="button"
           onClick={() => setResetToPassword(true)}
-          className="text-center text-xs font-semibold text-slate-500 transition hover:text-[#0f6e56]"
+          className={
+            adminPortal
+              ? "text-center text-xs font-semibold text-slate-500 transition hover:text-[#6b4a12]"
+              : "text-center text-xs font-semibold text-slate-500 transition hover:text-[#0f6e56]"
+          }
         >
           {isSw ? "Rudi nyuma / Tumia akaunti nyingine" : "Back to email & password"}
         </button>
@@ -367,6 +385,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <form action={loginAction} className="flex flex-col gap-4">
+      {adminPortal ? <input type="hidden" name="adminPortal" value="1" /> : null}
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <input type="hidden" name="_ts" value={renderedAt} />
       <div className="hidden" aria-hidden="true">
@@ -385,7 +404,7 @@ export function LoginForm({ next }: { next?: string }) {
             placeholder="you@business.co.tz"
             autoComplete="email"
             maxLength={120}
-            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:border-[#0f6e56] focus:bg-white"
+            className={`h-11 rounded-xl border-slate-300 bg-slate-50/50 pl-10 focus:bg-white ${focusRing}`}
             required
           />
         </div>
@@ -401,7 +420,7 @@ export function LoginForm({ next }: { next?: string }) {
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            className="h-11 rounded-xl border-slate-300 bg-slate-50/50 pr-10 pl-10 focus:border-[#0f6e56] focus:bg-white"
+            className={`h-11 rounded-xl border-slate-300 bg-slate-50/50 pr-10 pl-10 focus:bg-white ${focusRing}`}
             required
           />
           <button
@@ -423,7 +442,7 @@ export function LoginForm({ next }: { next?: string }) {
         </div>
       ) : null}
 
-      <Submit label={t.signIn} />
+      <Submit label={t.signIn} admin={adminPortal} />
     </form>
   );
 }
