@@ -81,10 +81,14 @@ npm run admin:ensure
 npm run build
 
 log "7/8 — PM2"
-if pm2 describe "${PM2_NAME}" >/dev/null 2>&1; then
-  pm2 restart "${PM2_NAME}"
+if [[ -f "${APP_DIR}/ecosystem.config.cjs" ]]; then
+  pm2 startOrReload "${APP_DIR}/ecosystem.config.cjs" --update-env
 else
-  pm2 start npm --name "${PM2_NAME}" -- start
+  if pm2 describe "${PM2_NAME}" >/dev/null 2>&1; then
+    pm2 restart "${PM2_NAME}"
+  else
+    pm2 start npm --name "${PM2_NAME}" --cwd "${APP_DIR}" -- start
+  fi
 fi
 pm2 save
 pm2 startup systemd -u root --hp /root 2>/dev/null | tail -1 | bash || true

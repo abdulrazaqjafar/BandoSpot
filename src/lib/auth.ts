@@ -21,7 +21,11 @@ export type CurrentUser = {
 };
 
 export async function createSession(userId: string) {
-  const token = await signSession(userId);
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  });
+  const token = await signSession(userId, user?.email);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,

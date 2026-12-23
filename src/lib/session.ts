@@ -4,6 +4,7 @@ export const SESSION_COOKIE = "bandospot_session";
 
 export type SessionPayload = {
   sub: string;
+  email?: string;
 };
 
 function authSecret() {
@@ -14,8 +15,9 @@ function authSecret() {
   return new TextEncoder().encode(secret);
 }
 
-export async function signSession(userId: string) {
-  return new SignJWT({})
+export async function signSession(userId: string, email?: string) {
+  const normalized = email?.trim().toLowerCase();
+  return new SignJWT(normalized ? { email: normalized } : {})
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -28,7 +30,11 @@ export async function readSession(token: string | undefined) {
   try {
     const { payload } = await jwtVerify(token, authSecret());
     if (!payload.sub) return null;
-    return { sub: payload.sub } satisfies SessionPayload;
+    const email =
+      typeof payload.email === "string" && payload.email.includes("@")
+        ? payload.email.trim().toLowerCase()
+        : undefined;
+    return { sub: payload.sub, email } satisfies SessionPayload;
   } catch {
     return null;
   }

@@ -5,7 +5,7 @@ import { compare, hash } from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isPlatformAdmin } from "@/app/actions/admin";
+import { resolvePostLoginPath } from "@/lib/post-login-path";
 import { Role } from "@prisma/client";
 import { trialEndsAtFrom } from "@/lib/access";
 import { clearSession, createSession } from "@/lib/auth";
@@ -235,8 +235,9 @@ export async function login(_state: AuthState, formData: FormData): Promise<Auth
   const otpCode = String(randomInt(100000, 1000000));
   const otpHash = hashOtpCode(user.id, otpCode);
   const nextRaw = formData.get("next");
-  const destination =
-    typeof nextRaw === "string" && nextRaw.startsWith("/dashboard") ? nextRaw : "/dashboard";
+  const nextHint =
+    typeof nextRaw === "string" && nextRaw.startsWith("/dashboard") ? nextRaw : null;
+  const destination = resolvePostLoginPath(user.email, nextHint);
 
   const sent = await sendLoginOtpEmail({
     to: user.email,
@@ -366,18 +367,15 @@ export async function verifyLoginOtp(_state: AuthState, formData: FormData): Pro
   clearAttempts(otpRateKey);
   await createSession(payload.sub);
 
-  const email = payload.email.trim().toLowerCase();
-  const platformAdmin = await isPlatformAdmin(email);
-  const nextPath =
-    typeof payload.next === "string" && payload.next.startsWith("/dashboard")
-      ? payload.next
-      : null;
-  const destination =
-    nextPath && nextPath !== "/dashboard"
-      ? nextPath
-      : platformAdmin
-        ? "/dashboard/admin"
-        : "/dashboard";
+  const dbUser = await prisma.user.findUnique({
+    where: { id: payload.sub },
+    select: { email: true },
+  });
+  const email = (dbUser?.email ?? payload.email).trim().toLowerCase();
+  const destination = resolvePostLoginPath(
+    email,
+    typeof payload.next === "string" ? payload.next : null,
+  );
   redirect(destination);
 }
 

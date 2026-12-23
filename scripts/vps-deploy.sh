@@ -15,5 +15,9 @@ git log -1 --oneline
 npm ci
 npm run admin:ensure
 npm run build
-pm2 restart "${PM2_NAME}"
+if [[ -f "${APP_DIR}/ecosystem.config.cjs" ]]; then
+  pm2 startOrReload "${APP_DIR}/ecosystem.config.cjs" --update-env
+else
+  pm2 restart "${PM2_NAME}"
+fi
 echo "Deploy complete. pm2 logs ${PM2_NAME}"

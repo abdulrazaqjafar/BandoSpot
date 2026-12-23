@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { PayoutStatus, SubscriptionPlan, SubscriptionStatus } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
+import { isPlatformAdminEmail } from "@/lib/platform-admin";
 import { prisma } from "@/lib/prisma";
 
 export async function isPlatformAdmin(email: string) {
-  const adminEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
-  return Boolean(adminEmail && email.trim().toLowerCase() === adminEmail);
+  return isPlatformAdminEmail(email);
 }
 
 export async function updatePayoutStatus(formData: FormData) {
